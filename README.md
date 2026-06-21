@@ -15,7 +15,8 @@ page** and a localized **Privacy & Cookie Policy**.
 - **Next.js (App Router)** · **React 19** · **TypeScript** (strict)
 - **CSS Modules** + CSS custom-property design tokens (`app/globals.css`)
 - **`next/font`** for typography (Space Grotesk · Playfair Display · JetBrains Mono)
-- **Google APIs** (`googleapis`) — Sheets (store signups) + Gmail (emails)
+- **Google Sheets** (`googleapis`, OAuth user account) to store signups
+- **SMTP email** (`nodemailer`) for the operator notice + user confirmation
 - Auto **light/dark theme** (`prefers-color-scheme`) and **i18n** (EN/PL, detected
   from `Accept-Language`)
 
@@ -27,7 +28,8 @@ cp .env.example .env.local   # then fill in the values (see below)
 npm run dev                  # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`,
+`npm run auth:google` (mint the Google Sheets OAuth refresh token — see below).
 
 > Project conventions, the design system (colors, type, motion), and per-feature
 > notes live in [CLAUDE.md](CLAUDE.md).
@@ -40,83 +42,98 @@ full annotated list. Local secrets go in `.env.local` (gitignored).
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | recommended | Absolute base URL used in emails |
-| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | for waitlist | Service-account `client_email` |
-| `GOOGLE_PRIVATE_KEY` | for waitlist | Service-account `private_key` (keep `\n`) |
+| `GOOGLE_OAUTH_CLIENT_ID` | for waitlist | OAuth client ID (your account) |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | for waitlist | OAuth client secret |
+| `GOOGLE_OAUTH_REFRESH_TOKEN` | for waitlist | Refresh token (spreadsheets scope) |
 | `GOOGLE_SHEETS_SPREADSHEET_ID` | for waitlist | Target spreadsheet ID |
-| `GOOGLE_SHEETS_RANGE` | optional | Append range (default `Sheet1!A:E`) |
-| `GMAIL_SENDER` | for emails | Workspace mailbox to send **as** |
-| `NOTIFY_EMAIL_TO` | optional | Operator notification recipient (default = sender) |
+| `GOOGLE_SHEETS_ENROLLED_TAB` | optional | Active-signups tab (default `Enrolled`) |
+| `GOOGLE_SHEETS_RESIGNED_TAB` | optional | Unsubscribed tab (default `Resigned`) |
+| `UNSUBSCRIBE_SECRET` | for waitlist | Random string; signs unsubscribe links |
+| `SMTP_HOST` / `SMTP_PORT` | for emails | SMTP server host + port |
+| `SMTP_USER` / `SMTP_PASS` | for emails | SMTP auth (e.g. Gmail app password) |
+| `SMTP_SECURE` | optional | `true` for 465, `false` for 587 (derived if unset) |
+| `MAIL_FROM` | optional | From header (default = `SMTP_USER`) |
+| `NOTIFY_EMAIL_TO` | optional | Operator notification recipient (default = `SMTP_USER`) |
 | `NEXT_PUBLIC_GA_ID` | optional | GA4 Measurement ID (analytics) |
 | `NEXT_PUBLIC_CONSENT_DEBUG` | optional | `true` force-shows the cookie banner |
 
 ---
 
-## Google API setup (Sheets + Gmail)
+## Google Sheets setup (OAuth — your user account)
 
-The waitlist (`/api/waitlist`) uses **one Google service account** for both
-storing signups in a Google Sheet and sending email via Gmail. Follow these steps
-once.
+The waitlist (`/api/waitlist`) stores signups in a Google Sheet using **OAuth2
+credentials for your own user account** (not a service account). You authorize
+once to mint a long-lived **refresh token**; the server exchanges it for access
+tokens at runtime. Because the sheet is owned by your account, there's nothing to
+share.
 
-### 1. Create a project & service account
+### 1. Create an OAuth client (Desktop app)
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and create
-   (or select) a project.
-2. **APIs & Services → Library** → enable both:
-   - **Google Sheets API**
-   - **Gmail API**
-3. **APIs & Services → Credentials → Create credentials → Service account**.
-   Give it a name (e.g. `agogica-waitlist`) and create it.
-4. Open the service account → **Keys → Add key → Create new key → JSON**. A JSON
-   file downloads — keep it secret.
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/), create (or
+   select) a project, and **APIs & Services → Library → enable Google Sheets API**.
+2. **APIs & Services → OAuth consent screen** → configure it (Internal if you have
+   Workspace, otherwise External + add your own account under **Test users**).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID** →
+   choose **Desktop app**. This is the right type for a backend/CLI token flow —
+   it permits the loopback redirect the auth script uses (no redirect URI to
+   register). Copy the **Client ID** and **Client secret**.
 
-### 2. Configure env from the JSON key
+### 2. Mint a refresh token — `npm run auth:google`
 
-From the downloaded JSON:
+Put the client ID/secret in `.env.local` (or let the script prompt for them), then:
 
 ```bash
-GOOGLE_SERVICE_ACCOUNT_EMAIL=<client_email>
-# Paste the private_key value verbatim, keeping the literal \n escapes, in quotes:
-GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
+npm run auth:google
 ```
 
-### 3. Google Sheets
+The script prints a link — open it, authorize as your account, and it captures
+the redirect on `http://localhost:53682`, then writes
+`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
+`GOOGLE_OAUTH_REFRESH_TOKEN` back to `.env.local`. That's it.
 
-1. Create a spreadsheet. Its **ID** is the long token in the URL between `/d/`
-   and `/edit`. Set `GOOGLE_SHEETS_SPREADSHEET_ID`.
-2. **Share** the sheet with the `GOOGLE_SERVICE_ACCOUNT_EMAIL` as **Editor**
-   (otherwise appends are denied).
-3. Rows are appended as
-   `[timestamp, email, displayedLocale, browserLanguage, userAgent]` to
-   `GOOGLE_SHEETS_RANGE` (default `Sheet1!A:E`). `displayedLocale` is the UI
-   language shown (`en`/`pl`); `browserLanguage` is the user's raw preferred
-   browser tag (e.g. `de-DE`) even when the page fell back to English.
-   Optionally add a header row.
+> The refresh token is long-lived but can be revoked — just re-run the script if
+> sheet writes start failing with auth errors. (Apps left in "Testing" consent
+> status may expire refresh tokens after 7 days — publish the consent screen to
+> avoid this.)
 
-### 4. Gmail (domain-wide delegation)
+### 3. Point at the spreadsheet
 
-Sending via the Gmail API requires the service account to **impersonate a real
-Workspace user** (`GMAIL_SENDER`). This needs Workspace admin access:
+Create a spreadsheet in your account. Its **ID** is the long token in the URL
+between `/d/` and `/edit` → `GOOGLE_SHEETS_SPREADSHEET_ID`.
 
-1. In the Cloud Console, open the service account and note its **Client ID**
-   (a long number under "Unique ID" / "Advanced settings").
-2. In the [Google Workspace Admin console](https://admin.google.com/) → **Security
-   → Access and data control → API controls → Domain-wide delegation → Manage
-   domain-wide delegation → Add new**.
-3. Enter the **Client ID** and this OAuth scope:
-   ```
-   https://www.googleapis.com/auth/gmail.send
-   ```
-4. Set env:
-   ```bash
-   GMAIL_SENDER=you@yourdomain.com      # the mailbox mail is sent AS
-   NOTIFY_EMAIL_TO=you@yourdomain.com   # where signup notifications go
-   ```
+The spreadsheet uses two tabs:
+- **Enrolled** — active signups; new rows are appended here. Rename your existing
+  data tab to `Enrolled` (or set `GOOGLE_SHEETS_ENROLLED_TAB`).
+- **Resigned** — people who unsubscribed; rows are *moved* here (not deleted),
+  with an extra `resignedAt` column. Created automatically on first unsubscribe.
 
-> No Google Workspace? The Gmail API path won't work with a personal Gmail
-> account (no domain-wide delegation). The alternative is SMTP via Nodemailer with
-> an app password — ask and we can swap the transport; the API and UI stay the same.
+Rows are appended as
+`[timestamp, email, displayedLocale, browserLanguage, userAgent]`.
+`displayedLocale` is the UI language
+shown (`en`/`pl`); `browserLanguage` is the user's raw preferred browser tag (e.g.
+`de-DE`) even when the page fell back to English. Optionally add a header row.
 
-### 5. What happens on signup
+## Email setup (SMTP)
+
+Emails are sent over **standard SMTP** (Nodemailer). Any SMTP provider works.
+
+For **Gmail / Google Workspace**: enable **2-Step Verification**, create an
+**App password** (Google Account → Security → App passwords), and use:
+
+```bash
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=you@yourdomain.com
+SMTP_PASS=your-16-char-app-password
+MAIL_FROM=Agogica <you@yourdomain.com>   # optional, defaults to SMTP_USER
+NOTIFY_EMAIL_TO=you@yourdomain.com        # optional, defaults to SMTP_USER
+```
+
+For better deliverability of bulk campaigns later, consider a transactional
+provider (e.g. Brevo, Resend, Postmark) — just point the `SMTP_*` vars at it.
+
+### What happens on signup
 
 `POST /api/waitlist` (server-side, validated):
 
@@ -127,6 +144,29 @@ Workspace user** (`GMAIL_SENDER`). This needs Workspace admin access:
 
 Emails are best-effort: a mail failure never loses the signup (it's logged and
 the response reports `notified` / `welcomed` flags).
+
+### Unsubscribe
+
+The confirmation email includes an **Unsubscribe** link (HMAC-signed with
+`UNSUBSCRIBE_SECRET`, so it can't be forged). It opens `/unsubscribe`, which shows
+a confirm button (a POST — so email scanners can't auto-unsubscribe). Confirming
+**moves** the person's row from the `Enrolled` tab to `Resigned` (data preserved,
+not deleted). It's idempotent — re-clicking after removal is a no-op.
+
+## Collecting & emailing the list later
+
+The Sheet is the source of truth for signups. When you want to send a batch
+("newsletter") email to everyone, the recommended path is to **export the Sheet's
+email column into a dedicated email provider** (Brevo, Mailchimp, MailerLite,
+Resend Audiences — all have free tiers) and send the campaign from there. Those
+tools handle list segmentation/groups, unsubscribe links, GDPR consent, and
+deliverability — things raw SMTP and Google Groups don't.
+
+Google Groups (a Workspace mailing list you'd manage via the Directory API) is an
+option, but Groups are built for collaboration, not marketing — bulk newsletters
+sent that way have poor deliverability and no unsubscribe/analytics. If you still
+want it, the OAuth client above can be re-authorized with the
+`admin.directory.group` scope to add members programmatically.
 
 ---
 
@@ -143,8 +183,9 @@ See [CLAUDE.md](CLAUDE.md) for the full design system and feature details.
 ## Project structure
 
 ```
-app/            routes (/, /privacy, /api/waitlist), layout, globals
-components/     StandbyScreen, PrivacyScreen, Analytics, CookieConsent, canvas scene
-lib/            i18n, google (Sheets+Gmail), emailTemplates, consent, site constants
+app/            routes (/, /privacy, /unsubscribe, /api/waitlist, /api/unsubscribe)
+components/     StandbyScreen, PrivacyScreen, UnsubscribeScreen, Analytics, CookieConsent
+lib/            i18n, google (Sheets/OAuth), mailer (SMTP), emailTemplates, unsubscribe, consent, site
+scripts/        google-auth.mjs — mints the Sheets OAuth refresh token
 standby-landing-page-redesign/   original Claude Design handoff (reference only)
 ```
