@@ -204,11 +204,18 @@ client. Email regex lives in the route handler.
   smooth staggered fade-up (respects `prefers-reduced-motion`). Copy lives under
   `dict.privacy` in `lib/i18n.ts`. Linked from the footer; Contact is a `mailto:`
   to `CONTACT_EMAIL`.
-- **Google Analytics** (`components/Analytics.tsx`, mounted in the root layout)
-  is GA4 via `gtag.js`, **gated on `NEXT_PUBLIC_GA_ID`** — renders nothing when
-  unset. It loads in **Consent Mode v2 with all storage denied by default**, so
-  no analytics/ads cookies are written until the user opts in. This matches the
-  "cookies & analytics are upcoming" note in the Privacy Statement.
+- **Google Analytics** (`components/Analytics.tsx`, root layout) is GA4 via
+  `gtag.js` in **Consent Mode v2 — Advanced**, gated on `NEXT_PUBLIC_GA_ID`.
+  Order matters: a `beforeInteractive` script sets all consent **defaults to
+  denied** (`ad_storage`, `ad_user_data`, `ad_personalization`,
+  `analytics_storage`, + `wait_for_update:500`) *before* `gtag.js` loads, then
+  the tag loads and `config` runs. Per Google's advanced model, the tag DOES load
+  and sends **cookieless pings** while denied (no cookies/identifiers stored,
+  EEA-compliant) — analytics cookies are only written after consent. The banner
+  calls `consent update` (`lib/consent.ts`) to flip `analytics_storage` to
+  granted/denied; a stored "granted" choice is re-applied in the default script.
+  (To send NO request at all before consent, switch to Basic mode — block the tag
+  until consent — at the cost of conversion modelling.)
 - **Cookie consent banner** (`components/CookieConsent.tsx`, mounted in the root
   layout). Localized (`dict.consent`), slate-styled, fixed to the bottom. Accept
   → `grantAnalyticsConsent()`, Decline → `denyAnalyticsConsent()` (lib/consent.ts),

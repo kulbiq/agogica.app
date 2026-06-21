@@ -1,16 +1,15 @@
 /**
- * Consent helpers for the (future) cookie banner.
+ * Consent helpers for the cookie banner (Consent Mode v2 — Advanced).
  *
- * Google Analytics is loaded in "denied" Consent Mode v2 by default (see
- * components/Analytics.tsx). When you build the cookie consent banner, call
- * grantAnalyticsConsent() on accept and denyAnalyticsConsent() on reject.
+ * The Google tag is loaded by components/Analytics.tsx with all consent defaults
+ * set to "denied". These helpers update Consent Mode when the user chooses:
+ * Accept → analytics_storage granted, Decline → denied. (Ad signals stay denied
+ * — this site uses analytics only.) The banner persists the choice in
+ * localStorage ("ag-consent"); the default script re-applies it on next load.
  *
- * These are client-only (they touch window.gtag) — call them from event
- * handlers in a "use client" component.
+ * Client-only (they touch window.gtag) — call from event handlers in a
+ * "use client" component.
  */
-
-type ConsentValue = "granted" | "denied";
-
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
@@ -18,7 +17,7 @@ declare global {
   }
 }
 
-function updateConsent(analytics: ConsentValue) {
+function updateConsent(analytics: "granted" | "denied") {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
   window.gtag("consent", "update", { analytics_storage: analytics });
 }

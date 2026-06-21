@@ -172,9 +172,11 @@ want it, the OAuth client above can be re-authorized with the
 
 ## Analytics & cookie consent
 
-- **Google Analytics (GA4)** is scaffolded (`components/Analytics.tsx`) and gated
-  on `NEXT_PUBLIC_GA_ID`. It loads in **Consent Mode v2, denied by default**, so
-  no analytics cookies are written until the user opts in.
+- **Google Analytics (GA4)** (`components/Analytics.tsx`) uses **Consent Mode v2
+  (Advanced)**, gated on `NEXT_PUBLIC_GA_ID`: consent defaults are set to denied
+  before `gtag.js` loads, the tag sends cookieless pings while denied, and
+  analytics cookies are written only after the user accepts (EEA-compliant). The
+  banner flips consent via `lib/consent.ts`.
 - The **cookie consent banner** (`components/CookieConsent.tsx`) drives consent.
   Preview it any time with `NEXT_PUBLIC_CONSENT_DEBUG=true`.
 
