@@ -1,30 +1,29 @@
 /**
- * Google integration for the waitlist:
- *   - appendWaitlistRow → appends a row to a Google Sheet (Sheets API)
- *   - sendWaitlistEmail → emails a notification (Gmail API)
+ * Google Sheets integration for the waitlist.
  *
- * Both use a single Google **service account**. Sheets needs the sheet shared
- * with the service-account email. Gmail send requires **domain-wide delegation**
- * so the service account can impersonate a Workspace user (GMAIL_SENDER).
+ * Auth uses **OAuth2 credentials for a real user account** (your Workspace
+ * account) — NOT a service account. You authorize once to mint a long-lived
+ * refresh token; the server exchanges it for access tokens at runtime. The sheet
+ * is owned by your account, so no extra sharing is needed.
  *
- * Required env vars — see .env.example.
+ * The spreadsheet uses two tabs:
+ *   - "Enrolled"  — active waitlist signups (new rows are appended here)
+ *   - "Resigned"  — people who unsubscribed (rows are moved here, not deleted)
+ *
+ * Required env vars — see .env.example:
+ *   GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN
+ *   GOOGLE_SHEETS_SPREADSHEET_ID
+ *   (optional) GOOGLE_SHEETS_ENROLLED_TAB, GOOGLE_SHEETS_RESIGNED_TAB
  */
 import { google } from "googleapis";
-import type { Locale } from "./i18n";
-import { renderWelcomeEmail } from "./emailTemplates";
 
-const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.send";
+const ENROLLED_TAB = process.env.GOOGLE_SHEETS_ENROLLED_TAB || "Enrolled";
+const RESIGNED_TAB = process.env.GOOGLE_SHEETS_RESIGNED_TAB || "Resigned";
 
 function requireEnv(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing required env var: ${name}`);
   return v;
-}
-
-/** Service-account private key, with literal "\n" sequences turned into newlines. */
-function privateKey(): string {
-  return requireEnv("GOOGLE_PRIVATE_KEY").replace(/\\n/g, "\n");
 }
 
 export interface WaitlistEntry {
@@ -35,24 +34,28 @@ export interface WaitlistEntry {
   timestamp: string; // ISO-8601
 }
 
+/** Sheets client authenticated as the user via an OAuth2 refresh token. */
+function getSheetsClient() {
+  const oauth2 = new google.auth.OAuth2(
+    requireEnv("GOOGLE_OAUTH_CLIENT_ID"),
+    requireEnv("GOOGLE_OAUTH_CLIENT_SECRET"),
+  );
+  oauth2.setCredentials({
+    refresh_token: requireEnv("GOOGLE_OAUTH_REFRESH_TOKEN"),
+  });
+  return google.sheets({ version: "v4", auth: oauth2 });
+}
+
 /**
- * Append one waitlist entry as a row:
+ * Append one waitlist entry to the Enrolled tab:
  * [timestamp, email, displayedLocale, browserLanguage, userAgent].
  */
 export async function appendWaitlistRow(entry: WaitlistEntry): Promise<void> {
   const spreadsheetId = requireEnv("GOOGLE_SHEETS_SPREADSHEET_ID");
-  const range = process.env.GOOGLE_SHEETS_RANGE || "Sheet1!A:E";
 
-  const auth = new google.auth.JWT({
-    email: requireEnv("GOOGLE_SERVICE_ACCOUNT_EMAIL"),
-    key: privateKey(),
-    scopes: [SHEETS_SCOPE],
-  });
-  const sheets = google.sheets({ version: "v4", auth });
-
-  await sheets.spreadsheets.values.append({
+  await getSheetsClient().spreadsheets.values.append({
     spreadsheetId,
-    range,
+    range: `${ENROLLED_TAB}!A:E`,
     valueInputOption: "USER_ENTERED",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
@@ -69,110 +72,93 @@ export async function appendWaitlistRow(entry: WaitlistEntry): Promise<void> {
   });
 }
 
-const BOUNDARY = "=_agogica_alt_boundary_=";
+/**
+ * Move all rows matching `email` from the Enrolled tab to the Resigned tab
+ * (data is preserved, not deleted). Idempotent: if the email isn't in Enrolled,
+ * returns { removed: 0 }. Creates the Resigned tab if it doesn't exist yet.
+ */
+export async function unsubscribeEmail(
+  email: string,
+): Promise<{ removed: number }> {
+  const spreadsheetId = requireEnv("GOOGLE_SHEETS_SPREADSHEET_ID");
+  const sheets = getSheetsClient();
 
-/** Gmail client impersonating GMAIL_SENDER (requires domain-wide delegation). */
-function getGmailClient() {
-  const auth = new google.auth.JWT({
-    email: requireEnv("GOOGLE_SERVICE_ACCOUNT_EMAIL"),
-    key: privateKey(),
-    scopes: [GMAIL_SCOPE],
-    subject: requireEnv("GMAIL_SENDER"),
+  // Map tab title → numeric sheetId (needed for row deletion).
+  const meta = await sheets.spreadsheets.get({
+    spreadsheetId,
+    fields: "sheets(properties(sheetId,title))",
   });
-  return google.gmail({ version: "v1", auth });
-}
-
-/** RFC 2047 encoded-word for headers containing non-ASCII (e.g. Polish subjects). */
-function encodeHeader(value: string): string {
-  if (/^[\x00-\x7F]*$/.test(value)) return value;
-  return `=?UTF-8?B?${Buffer.from(value, "utf-8").toString("base64")}?=`;
-}
-
-/** Build a base64url-encoded RFC 5322 message; multipart/alternative when html is given. */
-function buildRaw(opts: {
-  from: string;
-  to: string;
-  subject: string;
-  text: string;
-  html?: string;
-  replyTo?: string;
-}): string {
-  const headers = [
-    `From: ${opts.from}`,
-    `To: ${opts.to}`,
-    ...(opts.replyTo ? [`Reply-To: ${opts.replyTo}`] : []),
-    `Subject: ${encodeHeader(opts.subject)}`,
-    "MIME-Version: 1.0",
-  ];
-
-  let lines: string[];
-  if (opts.html) {
-    headers.push(`Content-Type: multipart/alternative; boundary="${BOUNDARY}"`);
-    lines = [
-      ...headers,
-      "",
-      `--${BOUNDARY}`,
-      'Content-Type: text/plain; charset="UTF-8"',
-      "Content-Transfer-Encoding: 8bit",
-      "",
-      opts.text,
-      `--${BOUNDARY}`,
-      'Content-Type: text/html; charset="UTF-8"',
-      "Content-Transfer-Encoding: 8bit",
-      "",
-      opts.html,
-      `--${BOUNDARY}--`,
-    ];
-  } else {
-    headers.push('Content-Type: text/plain; charset="UTF-8"');
-    lines = [...headers, "", opts.text];
+  const byTitle = new Map<string, number>();
+  for (const s of meta.data.sheets ?? []) {
+    const p = s.properties;
+    if (p?.title != null && p.sheetId != null) byTitle.set(p.title, p.sheetId);
   }
 
-  return Buffer.from(lines.join("\r\n"), "utf-8")
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
+  const enrolledId = byTitle.get(ENROLLED_TAB);
+  if (enrolledId == null) {
+    throw new Error(`Enrolled tab "${ENROLLED_TAB}" not found in spreadsheet.`);
+  }
 
-/** Notify the operator that someone joined the waitlist (plain text). */
-export async function sendWaitlistEmail(entry: WaitlistEntry): Promise<void> {
-  const sender = requireEnv("GMAIL_SENDER");
-  const to = process.env.NOTIFY_EMAIL_TO || sender;
-  const raw = buildRaw({
-    from: `Agogica Waitlist <${sender}>`,
-    to,
-    replyTo: entry.email,
-    subject: `New Agogica waitlist signup: ${entry.email}`,
-    text: [
-      "A new musician joined the Agogica waitlist.",
-      "",
-      `Email:        ${entry.email}`,
-      `Displayed:    ${entry.locale}`,
-      `Browser lang: ${entry.browserLanguage || "—"}`,
-      `Time:         ${entry.timestamp}`,
-      `User agent:   ${entry.userAgent}`,
-    ].join("\n"),
+  // Find matching rows by email (column B), case-insensitive.
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: `${ENROLLED_TAB}!A:E`,
   });
-  await getGmailClient().users.messages.send({
-    userId: "me",
-    requestBody: { raw },
-  });
-}
+  const rows = res.data.values ?? [];
+  const target = email.trim().toLowerCase();
+  const matches = rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => String(row[1] ?? "").trim().toLowerCase() === target);
 
-/** Send the styled HTML confirmation email to the user who signed up. */
-export async function sendWelcomeEmail(entry: WaitlistEntry): Promise<void> {
-  const sender = requireEnv("GMAIL_SENDER");
-  const { subject, html, text } = renderWelcomeEmail(entry.locale as Locale);
-  const raw = buildRaw({
-    from: `Agogica <${sender}>`,
-    to: entry.email,
-    subject,
-    text,
-    html,
+  if (matches.length === 0) return { removed: 0 };
+
+  // Ensure the Resigned tab exists.
+  if (!byTitle.has(RESIGNED_TAB)) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [{ addSheet: { properties: { title: RESIGNED_TAB } } }],
+      },
+    });
+  }
+
+  // Append matched rows to Resigned with a resignedAt timestamp (column F).
+  const resignedAt = new Date().toISOString();
+  await sheets.spreadsheets.values.append({
+    spreadsheetId,
+    range: `${RESIGNED_TAB}!A:F`,
+    valueInputOption: "USER_ENTERED",
+    insertDataOption: "INSERT_ROWS",
+    requestBody: {
+      values: matches.map(({ row }) => [
+        row[0] ?? "",
+        row[1] ?? "",
+        row[2] ?? "",
+        row[3] ?? "",
+        row[4] ?? "",
+        resignedAt,
+      ]),
+    },
   });
-  await getGmailClient().users.messages.send({
-    userId: "me",
-    requestBody: { raw },
+
+  // Delete matched rows from Enrolled, bottom-up so indices stay valid.
+  const requests = matches
+    .map(({ index }) => index)
+    .sort((a, b) => b - a)
+    .map((index) => ({
+      deleteDimension: {
+        range: {
+          sheetId: enrolledId,
+          dimension: "ROWS",
+          startIndex: index,
+          endIndex: index + 1,
+        },
+      },
+    }));
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
+    requestBody: { requests },
   });
+
+  return { removed: matches.length };
 }

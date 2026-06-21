@@ -49,6 +49,19 @@ export interface Dictionary {
     decline: string;
     privacyLink: string;
   };
+  unsubscribe: {
+    metaTitle: string;
+    heading: string;
+    body: string;
+    confirm: string;
+    working: string;
+    successHeading: string;
+    successBody: string;
+    errorBody: string;
+    invalidHeading: string;
+    invalidBody: string;
+    back: string;
+  };
 }
 
 const en: Dictionary = {
@@ -129,6 +142,19 @@ const en: Dictionary = {
     decline: "Decline",
     privacyLink: "Privacy Statement",
   },
+  unsubscribe: {
+    metaTitle: "Unsubscribe — Agogica",
+    heading: "Leave the waitlist?",
+    body: "Remove this email from the Agogica waitlist? You'll stop receiving updates about the project.",
+    confirm: "Unsubscribe",
+    working: "Removing…",
+    successHeading: "You've been removed.",
+    successBody: "This email has been taken off the waitlist. Sorry to see you go.",
+    errorBody: "Something went wrong — please try again, or contact us.",
+    invalidHeading: "Invalid link",
+    invalidBody: "This unsubscribe link is invalid or has expired.",
+    back: "Back to home",
+  },
 };
 
 const pl: Dictionary = {
@@ -208,6 +234,19 @@ const pl: Dictionary = {
     accept: "Akceptuję",
     decline: "Odrzuć",
     privacyLink: "Polityka Prywatności",
+  },
+  unsubscribe: {
+    metaTitle: "Wypisanie się — Agogica",
+    heading: "Opuścić listę oczekujących?",
+    body: "Usunąć ten adres e-mail z listy oczekujących Agogica? Przestaniesz otrzymywać aktualności o projekcie.",
+    confirm: "Wypisz się",
+    working: "Usuwanie…",
+    successHeading: "Zostałeś wypisany.",
+    successBody: "Ten adres e-mail został usunięty z listy. Przykro nam, że odchodzisz.",
+    errorBody: "Coś poszło nie tak — spróbuj ponownie lub skontaktuj się z nami.",
+    invalidHeading: "Nieprawidłowy link",
+    invalidBody: "Ten link do wypisania jest nieprawidłowy lub wygasł.",
+    back: "Powrót na stronę główną",
   },
 };
 

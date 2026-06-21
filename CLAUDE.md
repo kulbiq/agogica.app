@@ -46,7 +46,8 @@ components/
   Analytics.tsx              GA4 scaffold — Consent Mode v2, gated on NEXT_PUBLIC_GA_ID
 lib/
   i18n.ts             Locale type, dictionaries (en/pl), detectLocale(), getDictionary()
-  google.ts           Service-account: appendWaitlistRow(), sendWaitlistEmail(), sendWelcomeEmail()
+  google.ts           Sheets via OAuth user account: appendWaitlistRow()
+  mailer.ts           SMTP (nodemailer): sendNotificationEmail(), sendWelcomeEmail()
   emailTemplates.ts   Styled HTML welcome email (en/pl), matches the site design
   consent.ts          grant/denyAnalyticsConsent() — for the future cookie banner
   site.ts             SITE_NAME, CONTACT_EMAIL constants
@@ -149,40 +150,49 @@ Using `headers()` makes the route dynamic (`ƒ`), which is expected.
 - To add a locale: extend the `Locale` union, add its dictionary, and add its
   base tag to `detectLocale`. Anything unmatched falls back to English.
 
-## Waitlist (Google Sheets + Gmail)
+## Waitlist (Google Sheets via OAuth + SMTP)
 
-The form POSTs `{ email, locale }` to `app/api/waitlist/route.ts` (Node runtime).
-On a valid email it does two things via one Google **service account**
-(`lib/google.ts`):
+The form POSTs `{ email, locale, browserLanguage }` to
+`app/api/waitlist/route.ts` (Node runtime). On a valid email it does three things:
 
-1. **Append to a Google Sheet** (Sheets API) — row `[timestamp, email,
+1. **Append to a Google Sheet** (`lib/google.ts`, Sheets API authed with **OAuth2
+   for your user account** — not a service account) — row `[timestamp, email,
    displayedLocale, browserLanguage, userAgent]`. `displayedLocale` is the UI
    language shown (`en`/`pl`); `browserLanguage` is the user's raw preferred
    browser tag (e.g. `de-DE`) captured client-side, stored even when the page
    fell back to English. Capturing the signup is critical: failure → `500
    storage_failed`.
-2. **Notify the operator** (Gmail API → `NOTIFY_EMAIL_TO`, plain text).
+2. **Notify the operator** (`lib/mailer.ts`, SMTP → `NOTIFY_EMAIL_TO`, plain text).
 3. **Email the user** a styled **HTML confirmation** (`lib/emailTemplates.ts`),
-   localized and matching the site's design (multipart/alternative w/ text
-   fallback; RFC 2047 subject encoding for PL).
+   localized and matching the site's design, with an **Unsubscribe** link.
 
-Both emails are best-effort: failures are logged and never lose the signup. The
-response reports `{ ok: true, notified, welcomed }`.
+Both emails go over **standard SMTP via nodemailer** and are best-effort:
+failures are logged and never lose the signup. The response reports
+`{ ok: true, notified, welcomed }`.
+
+**Unsubscribe:** the email's link is HMAC-signed (`lib/unsubscribe.ts`,
+`UNSUBSCRIBE_SECRET`). It opens `/unsubscribe` → a confirm button POSTs to
+`/api/unsubscribe`, which **moves** the row from the `Enrolled` tab to `Resigned`
+(`unsubscribeEmail` in `lib/google.ts`) — data preserved, not deleted. POST-on-
+confirm prevents email scanners from auto-unsubscribing; the move is idempotent.
 
 The client (`StandbyScreen.tsx`) tracks `idle | submitting | success | error`
 and shows the localized success/error copy.
 
-**Setup (see `.env.example`):**
-- Create a Google Cloud service account; enable the **Sheets API** and **Gmail
-  API**. Put `client_email` → `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `private_key` →
-  `GOOGLE_PRIVATE_KEY` (keep `\n` escapes, wrap in quotes).
-- **Sheets:** share the target sheet with the service-account email (Editor);
-  set `GOOGLE_SHEETS_SPREADSHEET_ID` (and optional `GOOGLE_SHEETS_RANGE`).
-- **Gmail:** the Gmail API requires **domain-wide delegation** — in the
-  Workspace Admin console authorize the service account's Client ID for scope
-  `https://www.googleapis.com/auth/gmail.send`. Set `GMAIL_SENDER` (the Workspace
-  mailbox to send as) and `NOTIFY_EMAIL_TO` (recipient).
+**Setup (see `.env.example` + README):**
+- **Sheets (OAuth, your account):** create an OAuth client of type **Desktop app**
+  in Google Cloud, put the ID/secret in `.env.local`, then run
+  `npm run auth:google` (`scripts/google-auth.mjs`) — it runs the loopback OAuth
+  flow and writes `GOOGLE_OAUTH_REFRESH_TOKEN` back. Set
+  `GOOGLE_SHEETS_SPREADSHEET_ID`. The sheet is yours, so no sharing needed.
+- **SMTP:** set `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` (Gmail/
+  Workspace needs 2FA + an app password), plus optional `MAIL_FROM` /
+  `NOTIFY_EMAIL_TO`.
 - Local secrets go in `.env.local` (gitignored). Never commit real keys.
+- **Batch emailing later:** the Sheet is the source of truth; export emails into a
+  dedicated provider (Brevo/Mailchimp/MailerLite) for campaigns. Google Groups is
+  possible (re-authorize OAuth with `admin.directory.group`) but weaker for
+  newsletters — see README.
 
 Validation: server-side regex + length cap; the endpoint never trusts the
 client. Email regex lives in the route handler.

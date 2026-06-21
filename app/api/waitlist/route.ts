@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  appendWaitlistRow,
-  sendWaitlistEmail,
-  sendWelcomeEmail,
-  type WaitlistEntry,
-} from "@/lib/google";
+import { appendWaitlistRow, type WaitlistEntry } from "@/lib/google";
+import { sendNotificationEmail, sendWelcomeEmail } from "@/lib/mailer";
 
 // googleapis needs the Node.js runtime (not the edge runtime).
 export const runtime = "nodejs";
@@ -53,7 +49,7 @@ export async function POST(req: Request) {
   //  - welcome → styled HTML confirmation to the user who signed up
   const [sheet, notify, welcome] = await Promise.allSettled([
     appendWaitlistRow(entry),
-    sendWaitlistEmail(entry),
+    sendNotificationEmail(entry),
     sendWelcomeEmail(entry),
   ]);
 

@@ -15,6 +15,7 @@ interface WelcomeCopy {
   body2: string;
   footerNote: string;
   privacy: string;
+  unsubscribe: string;
 }
 
 const COPY: Record<Locale, WelcomeCopy> = {
@@ -28,6 +29,7 @@ const COPY: Record<Locale, WelcomeCopy> = {
     footerNote:
       "You received this email because you joined the waitlist at agogica.app.",
     privacy: "Privacy & Cookie Policy",
+    unsubscribe: "Unsubscribe",
   },
   pl: {
     subject: "Jesteś na liście oczekujących Agogica",
@@ -39,6 +41,7 @@ const COPY: Record<Locale, WelcomeCopy> = {
     footerNote:
       "Otrzymujesz tę wiadomość, ponieważ zapisałeś się na listę oczekujących na agogica.app.",
     privacy: "Polityka Prywatności i Cookies",
+    unsubscribe: "Wypisz się",
   },
 };
 
@@ -56,13 +59,19 @@ const FONT_DISPLAY = "'Space Grotesk', Arial, Helvetica, sans-serif";
 const FONT_BODY = "'Playfair Display', Georgia, 'Times New Roman', serif";
 const FONT_MONO = "'JetBrains Mono', 'Courier New', monospace";
 
-export function renderWelcomeEmail(locale: Locale): {
+export function renderWelcomeEmail(
+  locale: Locale,
+  opts: { unsubscribeUrl?: string } = {},
+): {
   subject: string;
   html: string;
   text: string;
 } {
   const c = COPY[locale] ?? COPY.en;
   const privacyUrl = `${SITE_URL}/privacy`;
+  const unsubscribeLink = opts.unsubscribeUrl
+    ? `\n          &nbsp;·&nbsp;\n          <a href="${opts.unsubscribeUrl}" style="color:${INK_LIGHTER};text-decoration:underline;">${c.unsubscribe}</a>`
+    : "";
 
   const html = `<!DOCTYPE html>
 <html lang="${locale}">
@@ -104,7 +113,7 @@ export function renderWelcomeEmail(locale: Locale): {
           &nbsp;·&nbsp;
           <a href="${privacyUrl}" style="color:${INK_LIGHTER};text-decoration:none;">${c.privacy}</a>
           &nbsp;·&nbsp;
-          <a href="https://diveinai.com" style="color:${INK_LIGHTER};text-decoration:none;">Powered by diveinai ↗</a>
+          <a href="https://diveinai.com" style="color:${INK_LIGHTER};text-decoration:none;">Powered by diveinai ↗</a>${unsubscribeLink}
         </p>
       </div>
     </td></tr>
@@ -124,6 +133,7 @@ export function renderWelcomeEmail(locale: Locale): {
     "—",
     c.footerNote,
     `${c.privacy}: ${privacyUrl}`,
+    ...(opts.unsubscribeUrl ? [`${c.unsubscribe}: ${opts.unsubscribeUrl}`] : []),
     `© 2026 ${SITE_NAME} · ${SITE_URL}`,
   ].join("\n");
 
