@@ -4,6 +4,7 @@ import { Space_Grotesk, Playfair_Display, JetBrains_Mono } from "next/font/googl
 import { detectLocale, getDictionary } from "@/lib/i18n";
 import Analytics from "@/components/Analytics";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
 
@@ -52,6 +53,7 @@ export default async function RootLayout({
         {children}
         <CookieConsent dict={dict.consent} />
         <VercelAnalytics />
+        <SpeedInsights />
       </body>
     </html>
   );
