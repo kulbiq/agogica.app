@@ -14,7 +14,7 @@ page** and a localized **Privacy & Cookie Policy**.
 
 - **Next.js (App Router)** · **React 19** · **TypeScript** (strict)
 - **CSS Modules** + CSS custom-property design tokens (`app/globals.css`)
-- **`next/font`** for typography (Space Grotesk · Playfair Display · JetBrains Mono)
+- **`next/font`** for typography (Space Grotesk · Hanken Grotesk · JetBrains Mono)
 - **Google Sheets** (`googleapis`, OAuth user account) to store signups
 - **SMTP email** (`nodemailer`) for the operator notice + user confirmation
 - Auto **light/dark theme** (`prefers-color-scheme`) and **i18n** (EN/PL, detected

@@ -1,6 +1,6 @@
 /**
  * HTML email templates — styled to match the Agogica web page (slate monochrome,
- * Space Grotesk / Playfair / JetBrains Mono with web-safe fallbacks). Email
+ * Space Grotesk / Hanken Grotesk / JetBrains Mono with web-safe fallbacks). Email
  * clients require table layout + inline styles, so this is intentionally verbose.
  */
 import type { Locale } from "./i18n";
@@ -56,7 +56,7 @@ const LINE = "#e2e8f0";
 const ACCENT = "#c2772e";
 
 const FONT_DISPLAY = "'Space Grotesk', Arial, Helvetica, sans-serif";
-const FONT_BODY = "'Playfair Display', Georgia, 'Times New Roman', serif";
+const FONT_BODY = "'Hanken Grotesk', Arial, Helvetica, sans-serif";
 const FONT_MONO = "'JetBrains Mono', 'Courier New', monospace";
 
 export function renderWelcomeEmail(
@@ -79,7 +79,7 @@ export function renderWelcomeEmail(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <title>${c.subject}</title>
 </head>
 <body style="margin:0;padding:0;background:${PAPER};-webkit-font-smoothing:antialiased;">
@@ -102,8 +102,8 @@ export function renderWelcomeEmail(
       <h1 style="margin:0;font-family:${FONT_DISPLAY};font-size:34px;font-weight:500;line-height:1.1;letter-spacing:-0.025em;color:${INK};">${c.heading}</h1>
     </td></tr>
     <tr><td style="padding:20px 40px 0 40px;">
-      <p style="margin:0;font-family:${FONT_BODY};font-style:italic;font-size:17px;line-height:1.65;color:${INK_LIGHT};">${c.body}</p>
-      <p style="margin:18px 0 0 0;font-family:${FONT_BODY};font-style:italic;font-size:17px;line-height:1.65;color:${INK_LIGHT};">${c.body2}</p>
+      <p style="margin:0;font-family:${FONT_BODY};font-size:17px;line-height:1.65;color:${INK_LIGHT};">${c.body}</p>
+      <p style="margin:18px 0 0 0;font-family:${FONT_BODY};font-size:17px;line-height:1.65;color:${INK_LIGHT};">${c.body2}</p>
     </td></tr>
     <tr><td style="padding:34px 40px 40px 40px;">
       <div style="border-top:1px solid ${LINE};padding-top:22px;">

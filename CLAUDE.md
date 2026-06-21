@@ -93,7 +93,7 @@ Hairlines: `--line` `rgba(15,23,42,.10)`, `--line-strong` `rgba(15,23,42,.20)`,
 | Family           | CSS var               | Use                                            |
 | ---------------- | --------------------- | ---------------------------------------------- |
 | Space Grotesk    | `--font-display`      | Display / headlines. Weights 500/600/700, tracking −0.025em |
-| Playfair Display | `--font-body`         | Editorial body, **italic** — "the human voice" |
+| Hanken Grotesk   | `--font-body`         | Body copy — humanist sans, high legibility |
 | JetBrains Mono   | `--font-mono`         | Labels · data · protocol. UPPERCASE, tracking 0.14–0.20em |
 
 Type scale: H1 64 (mobile 48 / 38) · Lead 20 italic · Body 14 · Label 11.
