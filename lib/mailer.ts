@@ -1,10 +1,10 @@
 /**
  * Email sending via standard SMTP (Nodemailer).
  *
- * Use any SMTP provider — Gmail/Workspace (smtp.gmail.com with an app password),
+ * Use any SMTP provider – Gmail/Workspace (smtp.gmail.com with an app password),
  * or a transactional service. Nodemailer handles MIME / multipart / encoding.
  *
- * Required env vars — see .env.example:
+ * Required env vars – see .env.example:
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS
  *   MAIL_FROM (optional, defaults to SMTP_USER), NOTIFY_EMAIL_TO (optional)
  */
@@ -56,7 +56,7 @@ export async function sendNotificationEmail(entry: WaitlistEntry): Promise<void>
       "",
       `Email:        ${entry.email}`,
       `Displayed:    ${entry.locale}`,
-      `Browser lang: ${entry.browserLanguage || "—"}`,
+      `Browser lang: ${entry.browserLanguage || "–"}`,
       `Time:         ${entry.timestamp}`,
       `User agent:   ${entry.userAgent}`,
       "",

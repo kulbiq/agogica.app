@@ -1,5 +1,5 @@
 /**
- * HTML email templates — styled to match the Agogica web page (slate monochrome,
+ * HTML email templates – styled to match the Agogica web page (slate monochrome,
  * Space Grotesk / Hanken Grotesk / JetBrains Mono with web-safe fallbacks). Email
  * clients require table layout + inline styles, so this is intentionally verbose.
  */
@@ -21,10 +21,10 @@ interface WelcomeCopy {
 const COPY: Record<Locale, WelcomeCopy> = {
   en: {
     subject: "You're on the Agogica waitlist",
-    preheader: "You're on the list — we'll signal you when early access opens.",
+    preheader: "You're on the list – we'll signal you when early access opens.",
     badge: "Private Beta",
     heading: "You're on the list.",
-    body: "Thanks for joining the Agogica waitlist. We're building a real-time synchronization network for ensembles — bridging mathematical timing precision with human artistic expression.",
+    body: "Thanks for joining the Agogica waitlist. We're building a real-time synchronization network for ensembles – bridging mathematical timing precision with human artistic expression.",
     body2: "We'll signal you the moment early access opens. Until then, stand by.",
     footerNote:
       "You received this email because you joined the waitlist at agogica.app.",
@@ -33,11 +33,11 @@ const COPY: Record<Locale, WelcomeCopy> = {
   },
   pl: {
     subject: "Jesteś na liście oczekujących Agogica",
-    preheader: "Jesteś na liście — damy znać, gdy otworzymy wczesny dostęp.",
+    preheader: "Jesteś na liście – damy znać, gdy otworzymy wczesny dostęp.",
     badge: "Prywatna beta",
     heading: "Jesteś na liście.",
-    body: "Dziękujemy za dołączenie do listy oczekujących Agogica. Tworzymy sieć synchronizacji w czasie rzeczywistym dla zespołów — łączącą matematyczną precyzję czasu z ludzką ekspresją artystyczną.",
-    body2: "Damy Ci znać w chwili, gdy otworzymy wczesny dostęp. Do tego czasu — czuwaj.",
+    body: "Dziękujemy za dołączenie do listy oczekujących Agogica. Tworzymy sieć synchronizacji w czasie rzeczywistym dla zespołów – łączącą matematyczną precyzję czasu z ludzką ekspresją artystyczną.",
+    body2: "Damy Ci znać, gdy tylko otworzymy wczesny dostęp. Do usłyszenia.",
     footerNote:
       "Otrzymujesz tę wiadomość, ponieważ zapisałeś się na listę oczekujących na agogica.app.",
     privacy: "Polityka Prywatności i Cookies",
@@ -130,7 +130,7 @@ export function renderWelcomeEmail(
     "",
     c.body2,
     "",
-    "—",
+    "–",
     c.footerNote,
     `${c.privacy}: ${privacyUrl}`,
     ...(opts.unsubscribeUrl ? [`${c.unsubscribe}: ${opts.unsubscribeUrl}`] : []),

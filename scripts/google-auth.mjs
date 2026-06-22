@@ -58,7 +58,7 @@ function waitForCode(authUrl) {
       const error = u.searchParams.get("error");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(
-        "<!doctype html><meta charset=utf-8><body style=\"font-family:sans-serif;padding:48px;color:#0f172a\"><h2>Agogica — authorization complete</h2><p>You can close this tab and return to the terminal.</p></body>",
+        "<!doctype html><meta charset=utf-8><body style=\"font-family:sans-serif;padding:48px;color:#0f172a\"><h2>Agogica – authorization complete</h2><p>You can close this tab and return to the terminal.</p></body>",
       );
       server.close();
       if (error) reject(new Error(`Authorization failed: ${error}`));

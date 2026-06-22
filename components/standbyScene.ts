@@ -1,5 +1,5 @@
 /**
- * standbyScene — the ambient canvas animation + intro reveal for the Standby
+ * standbyScene – the ambient canvas animation + intro reveal for the Standby
  * screen. Ported verbatim from the Claude Design prototype ("Agogica STANDBY").
  *
  * Everything is self-eased and driven from a single requestAnimationFrame loop
@@ -23,9 +23,9 @@ export interface StandbyConfig {
 
 export interface StandbySceneTargets {
   canvas: HTMLCanvasElement;
-  /** The copy block — faded up during the intro. */
+  /** The copy block – faded up during the intro. */
   content: HTMLElement;
-  /** The right panel — narrows from full-width to half during the intro. */
+  /** The right panel – narrows from full-width to half during the intro. */
   right: HTMLElement;
 }
 
@@ -54,7 +54,7 @@ function mix(a: string, b: string, f: number): string {
 
 /**
  * Mounts the scene. Returns a cleanup function that cancels the loop and
- * detaches all listeners — call it from the effect's teardown.
+ * detaches all listeners – call it from the effect's teardown.
  */
 export function startStandbyScene(
   { canvas, content, right }: StandbySceneTargets,

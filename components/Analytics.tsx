@@ -1,7 +1,7 @@
 import Script from "next/script";
 
 /**
- * Google Analytics (GA4) with **Consent Mode v2 — Advanced** (EEA-ready).
+ * Google Analytics (GA4) with **Consent Mode v2 – Advanced** (EEA-ready).
  *
  * Per Google's guidance the order is strict:
  *   1) set consent DEFAULTS (all denied) BEFORE the tag loads
@@ -24,7 +24,7 @@ export default function Analytics() {
 
   return (
     <>
-      {/* 1) Consent defaults — MUST run before gtag.js. */}
+      {/* 1) Consent defaults – MUST run before gtag.js. */}
       <Script id="ga-consent-default" strategy="beforeInteractive">
         {`
           window.dataLayer = window.dataLayer || [];

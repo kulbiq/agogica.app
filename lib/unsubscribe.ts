@@ -2,7 +2,7 @@
  * Unsubscribe link signing.
  *
  * The unsubscribe URL carries the email plus an HMAC signature so it can't be
- * forged or used to remove someone else — no server-side token storage needed.
+ * forged or used to remove someone else – no server-side token storage needed.
  * Requires UNSUBSCRIBE_SECRET (any long random string) in the env.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";

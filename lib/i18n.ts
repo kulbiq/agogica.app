@@ -3,7 +3,7 @@
  *
  * Supported locales: English (default) and Polish. The active locale is detected
  * server-side from the request's `Accept-Language` header (see app/layout.tsx and
- * app/page.tsx) so the correct copy is rendered on first paint — no flash.
+ * app/page.tsx) so the correct copy is rendered on first paint – no flash.
  */
 import { CONTACT_EMAIL, OPERATOR_NAME } from "./site";
 
@@ -74,8 +74,8 @@ const en: Dictionary = {
   emailPlaceholder: "Enter your email",
   cta: "Join the Waitlist",
   submitting: "Joining…",
-  success: "✓ Added to the standby roster — we'll signal you at launch.",
-  error: "Something went wrong — please try again.",
+  success: "✓ Added to the standby roster – we'll signal you at launch.",
+  error: "Something went wrong – please try again.",
   meta: {
     interfaceTitle: "Interface",
     interfaceDesc:
@@ -92,7 +92,7 @@ const en: Dictionary = {
     credit: "Powered by diveinai",
   },
   privacy: {
-    metaTitle: "Privacy & Cookie Policy — Agogica",
+    metaTitle: "Privacy & Cookie Policy – Agogica",
     heading: "Privacy & Cookie Policy",
     back: "Back to home",
     sections: [
@@ -143,14 +143,14 @@ const en: Dictionary = {
     privacyLink: "Privacy Statement",
   },
   unsubscribe: {
-    metaTitle: "Unsubscribe — Agogica",
+    metaTitle: "Unsubscribe – Agogica",
     heading: "Leave the waitlist?",
     body: "Remove this email from the Agogica waitlist? You'll stop receiving updates about the project.",
     confirm: "Unsubscribe",
     working: "Removing…",
     successHeading: "You've been removed.",
     successBody: "This email has been taken off the waitlist. Sorry to see you go.",
-    errorBody: "Something went wrong — please try again, or contact us.",
+    errorBody: "Something went wrong – please try again, or contact us.",
     invalidHeading: "Invalid link",
     invalidBody: "This unsubscribe link is invalid or has expired.",
     back: "Back to home",
@@ -163,12 +163,12 @@ const pl: Dictionary = {
   chip: "Prywatna beta",
   h1Line1: "Przygotuj swój",
   h1Line2: "zespół.",
-  lead: "Wyjdź poza zwykły click track. Agogica to sieć synchronizacji w czasie rzeczywistym, która łączy muzyków za pomocą ich własnych urządzeń. Niezależnie od tego, czy polegasz na precyzyjnym sieciowym kliku, czy na elastycznych bodźcach sensorycznych — utrzymaj cały zespół w nienagannej koordynacji i natychmiast zsynchronizowany z partyturą.",
+  lead: "Wyjdź poza zwykły click track. Agogica to sieć synchronizacji w czasie rzeczywistym, która łączy muzyków za pomocą ich własnych urządzeń. Niezależnie od tego, czy polegasz na precyzyjnym sieciowym kliku, czy na elastycznych bodźcach sensorycznych – utrzymaj cały zespół w nienagannej koordynacji i natychmiast zsynchronizowany z partyturą.",
   emailPlaceholder: "Podaj swój adres e-mail",
   cta: "Dołącz do listy oczekujących",
   submitting: "Dołączanie…",
-  success: "✓ Dodano do listy oczekujących — damy znać przy starcie.",
-  error: "Coś poszło nie tak — spróbuj ponownie.",
+  success: "✓ Dodano do listy oczekujących – damy znać przy starcie.",
+  error: "Coś poszło nie tak – spróbuj ponownie.",
   meta: {
     interfaceTitle: "Interfejs",
     interfaceDesc:
@@ -185,7 +185,7 @@ const pl: Dictionary = {
     credit: "Napędzane przez diveinai",
   },
   privacy: {
-    metaTitle: "Polityka Prywatności i Cookies — Agogica",
+    metaTitle: "Polityka Prywatności i Cookies – Agogica",
     heading: "Polityka Prywatności i Plików Cookies",
     back: "Powrót na stronę główną",
     sections: [
@@ -236,14 +236,14 @@ const pl: Dictionary = {
     privacyLink: "Polityka Prywatności",
   },
   unsubscribe: {
-    metaTitle: "Wypisanie się — Agogica",
+    metaTitle: "Wypisanie się – Agogica",
     heading: "Opuścić listę oczekujących?",
     body: "Usunąć ten adres e-mail z listy oczekujących Agogica? Przestaniesz otrzymywać aktualności o projekcie.",
     confirm: "Wypisz się",
     working: "Usuwanie…",
     successHeading: "Zostałeś wypisany.",
     successBody: "Ten adres e-mail został usunięty z listy. Przykro nam, że odchodzisz.",
-    errorBody: "Coś poszło nie tak — spróbuj ponownie lub skontaktuj się z nami.",
+    errorBody: "Coś poszło nie tak – spróbuj ponownie lub skontaktuj się z nami.",
     invalidHeading: "Nieprawidłowy link",
     invalidBody: "Ten link do wypisania jest nieprawidłowy lub wygasł.",
     back: "Powrót na stronę główną",

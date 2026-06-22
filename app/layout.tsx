@@ -30,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Agogica — System Standby",
+  title: "Agogica – System Standby",
   description:
     "Agogica: a high-fidelity synchronization platform that bridges mathematical precision with human artistic expression. Join the standby roster.",
 };

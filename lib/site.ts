@@ -2,7 +2,7 @@
 export const SITE_NAME = "Agogica.app";
 export const CONTACT_EMAIL = "mka@diveinai.pl";
 
-/** Public base URL — used in emails for absolute links. Override per env. */
+/** Public base URL – used in emails for absolute links. Override per env. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://agogica.app";
 
 /**

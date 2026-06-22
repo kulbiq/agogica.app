@@ -1,11 +1,11 @@
-# Agogica — App
+# Agogica – App
 
 The web app for **Agogica**, a high-fidelity synchronization platform for ensemble
 music performance. This repo currently hosts the **Standby / waitlist landing
 page** and a localized **Privacy & Cookie Policy**.
 
 > Agogica is a cross-platform, real-time network for synchronizing time and
-> *agogics* in ensemble music — connecting musicians' own devices (BYOD) into one
+> *agogics* in ensemble music – connecting musicians' own devices (BYOD) into one
 > mesh, bridging mathematical timing precision with human artistic expression.
 
 ---
@@ -29,14 +29,14 @@ npm run dev                  # http://localhost:3000
 ```
 
 Other scripts: `npm run build`, `npm run start`, `npm run lint`,
-`npm run auth:google` (mint the Google Sheets OAuth refresh token — see below).
+`npm run auth:google` (mint the Google Sheets OAuth refresh token – see below).
 
 > Project conventions, the design system (colors, type, motion), and per-feature
 > notes live in [CLAUDE.md](CLAUDE.md).
 
 ## Environment variables
 
-All configuration is via env vars — see [`.env.example`](.env.example) for the
+All configuration is via env vars – see [`.env.example`](.env.example) for the
 full annotated list. Local secrets go in `.env.local` (gitignored).
 
 | Variable | Required | Purpose |
@@ -59,7 +59,7 @@ full annotated list. Local secrets go in `.env.local` (gitignored).
 
 ---
 
-## Google Sheets setup (OAuth — your user account)
+## Google Sheets setup (OAuth – your user account)
 
 The waitlist (`/api/waitlist`) stores signups in a Google Sheet using **OAuth2
 credentials for your own user account** (not a service account). You authorize
@@ -74,11 +74,11 @@ share.
 2. **APIs & Services → OAuth consent screen** → configure it (Internal if you have
    Workspace, otherwise External + add your own account under **Test users**).
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID** →
-   choose **Desktop app**. This is the right type for a backend/CLI token flow —
+   choose **Desktop app**. This is the right type for a backend/CLI token flow –
    it permits the loopback redirect the auth script uses (no redirect URI to
    register). Copy the **Client ID** and **Client secret**.
 
-### 2. Mint a refresh token — `npm run auth:google`
+### 2. Mint a refresh token – `npm run auth:google`
 
 Put the client ID/secret in `.env.local` (or let the script prompt for them), then:
 
@@ -86,14 +86,14 @@ Put the client ID/secret in `.env.local` (or let the script prompt for them), th
 npm run auth:google
 ```
 
-The script prints a link — open it, authorize as your account, and it captures
+The script prints a link – open it, authorize as your account, and it captures
 the redirect on `http://localhost:53682`, then writes
 `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
 `GOOGLE_OAUTH_REFRESH_TOKEN` back to `.env.local`. That's it.
 
-> The refresh token is long-lived but can be revoked — just re-run the script if
+> The refresh token is long-lived but can be revoked – just re-run the script if
 > sheet writes start failing with auth errors. (Apps left in "Testing" consent
-> status may expire refresh tokens after 7 days — publish the consent screen to
+> status may expire refresh tokens after 7 days – publish the consent screen to
 > avoid this.)
 
 ### 3. Point at the spreadsheet
@@ -102,9 +102,9 @@ Create a spreadsheet in your account. Its **ID** is the long token in the URL
 between `/d/` and `/edit` → `GOOGLE_SHEETS_SPREADSHEET_ID`.
 
 The spreadsheet uses two tabs:
-- **Enrolled** — active signups; new rows are appended here. Rename your existing
+- **Enrolled** – active signups; new rows are appended here. Rename your existing
   data tab to `Enrolled` (or set `GOOGLE_SHEETS_ENROLLED_TAB`).
-- **Resigned** — people who unsubscribed; rows are *moved* here (not deleted),
+- **Resigned** – people who unsubscribed; rows are *moved* here (not deleted),
   with an extra `resignedAt` column. Created automatically on first unsubscribe.
 
 Rows are appended as
@@ -131,16 +131,16 @@ NOTIFY_EMAIL_TO=you@yourdomain.com        # optional, defaults to SMTP_USER
 ```
 
 For better deliverability of bulk campaigns later, consider a transactional
-provider (e.g. Brevo, Resend, Postmark) — just point the `SMTP_*` vars at it.
+provider (e.g. Brevo, Resend, Postmark) – just point the `SMTP_*` vars at it.
 
 ### What happens on signup
 
 `POST /api/waitlist` (server-side, validated):
 
-1. **Appends** the entry to the Google Sheet (critical — failure returns `500`).
-2. **Notifies the operator** (`NOTIFY_EMAIL_TO`) — plain-text, best-effort.
+1. **Appends** the entry to the Google Sheet (critical – failure returns `500`).
+2. **Notifies the operator** (`NOTIFY_EMAIL_TO`) – plain-text, best-effort.
 3. **Emails the user** a styled **HTML confirmation** (`lib/emailTemplates.ts`),
-   localized and matching the site's design — best-effort.
+   localized and matching the site's design – best-effort.
 
 Emails are best-effort: a mail failure never loses the signup (it's logged and
 the response reports `notified` / `welcomed` flags).
@@ -149,21 +149,21 @@ the response reports `notified` / `welcomed` flags).
 
 The confirmation email includes an **Unsubscribe** link (HMAC-signed with
 `UNSUBSCRIBE_SECRET`, so it can't be forged). It opens `/unsubscribe`, which shows
-a confirm button (a POST — so email scanners can't auto-unsubscribe). Confirming
+a confirm button (a POST – so email scanners can't auto-unsubscribe). Confirming
 **moves** the person's row from the `Enrolled` tab to `Resigned` (data preserved,
-not deleted). It's idempotent — re-clicking after removal is a no-op.
+not deleted). It's idempotent – re-clicking after removal is a no-op.
 
 ## Collecting & emailing the list later
 
 The Sheet is the source of truth for signups. When you want to send a batch
 ("newsletter") email to everyone, the recommended path is to **export the Sheet's
 email column into a dedicated email provider** (Brevo, Mailchimp, MailerLite,
-Resend Audiences — all have free tiers) and send the campaign from there. Those
+Resend Audiences – all have free tiers) and send the campaign from there. Those
 tools handle list segmentation/groups, unsubscribe links, GDPR consent, and
-deliverability — things raw SMTP and Google Groups don't.
+deliverability – things raw SMTP and Google Groups don't.
 
 Google Groups (a Workspace mailing list you'd manage via the Directory API) is an
-option, but Groups are built for collaboration, not marketing — bulk newsletters
+option, but Groups are built for collaboration, not marketing – bulk newsletters
 sent that way have poor deliverability and no unsubscribe/analytics. If you still
 want it, the OAuth client above can be re-authorized with the
 `admin.directory.group` scope to add members programmatically.
@@ -188,6 +188,6 @@ See [CLAUDE.md](CLAUDE.md) for the full design system and feature details.
 app/            routes (/, /privacy, /unsubscribe, /api/waitlist, /api/unsubscribe)
 components/     StandbyScreen, PrivacyScreen, UnsubscribeScreen, Analytics, CookieConsent
 lib/            i18n, google (Sheets/OAuth), mailer (SMTP), emailTemplates, unsubscribe, consent, site
-scripts/        google-auth.mjs — mints the Sheets OAuth refresh token
+scripts/        google-auth.mjs – mints the Sheets OAuth refresh token
 standby-landing-page-redesign/   original Claude Design handoff (reference only)
 ```

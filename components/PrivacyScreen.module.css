@@ -1,5 +1,5 @@
 /* ============================================================
-   Privacy page — same slate aesthetic as the Standby screen.
+   Privacy page – same slate aesthetic as the Standby screen.
    "Smooth": gentle staggered fade-up + smooth scrolling (globals.css).
    ============================================================ */
 
@@ -85,7 +85,7 @@
   grid-template-columns: 48px 1fr;
   gap: 20px;
   align-items: start;
-  /* smooth staggered reveal — delay set inline per index */
+  /* smooth staggered reveal – delay set inline per index */
   opacity: 0;
   animation: ag-fade-up 0.6s ease forwards;
 }

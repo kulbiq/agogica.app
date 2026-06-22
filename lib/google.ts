@@ -2,15 +2,15 @@
  * Google Sheets integration for the waitlist.
  *
  * Auth uses **OAuth2 credentials for a real user account** (your Workspace
- * account) — NOT a service account. You authorize once to mint a long-lived
+ * account) – NOT a service account. You authorize once to mint a long-lived
  * refresh token; the server exchanges it for access tokens at runtime. The sheet
  * is owned by your account, so no extra sharing is needed.
  *
  * The spreadsheet uses two tabs:
- *   - "Enrolled"  — active waitlist signups (new rows are appended here)
- *   - "Resigned"  — people who unsubscribed (rows are moved here, not deleted)
+ *   - "Enrolled"  – active waitlist signups (new rows are appended here)
+ *   - "Resigned"  – people who unsubscribed (rows are moved here, not deleted)
  *
- * Required env vars — see .env.example:
+ * Required env vars – see .env.example:
  *   GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN
  *   GOOGLE_SHEETS_SPREADSHEET_ID
  *   (optional) GOOGLE_SHEETS_ENROLLED_TAB, GOOGLE_SHEETS_RESIGNED_TAB
