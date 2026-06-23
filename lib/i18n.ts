@@ -15,7 +15,6 @@ export const DEFAULT_LOCALE: Locale = "en";
 export interface Dictionary {
   tagTop: string;
   tagBottom: string;
-  chip: string;
   h1Line1: string;
   h1Line2: string;
   lead: string;
@@ -34,7 +33,6 @@ export interface Dictionary {
     copyright: string;
     privacy: string;
     contact: string;
-    terms: string;
     credit: string;
   };
   privacy: {
@@ -67,7 +65,6 @@ export interface Dictionary {
 const en: Dictionary = {
   tagTop: "Status: Pre-Launch",
   tagBottom: "Agogica // Music Tech // Early Access",
-  chip: "Private Beta",
   h1Line1: "Prepare Your",
   h1Line2: "Ensemble.",
   lead: "Go beyond the basic click track. Agogica is a real-time synchronization network that connects your musicians using their own devices. Whether you rely on a precise networked audio click or flexible sensory cues, keep your entire group flawlessly coordinated and instantly synced to the score.",
@@ -79,7 +76,7 @@ const en: Dictionary = {
   meta: {
     interfaceTitle: "Interface",
     interfaceDesc:
-      "Flexible sensorimotor synchronization. Choose between networked audio, upcoming continuous visual cues (Ghost-UI), or tactile Bluetooth triggers.",
+      "Flexible sensorimotor synchronization. Adapts to your score reader and your performance conditions.",
     architectureTitle: "Architecture",
     architectureDesc:
       "A seamless BYOD network enabling instant global score navigation and flawlessly synchronized measure tracking across the entire stage.",
@@ -88,7 +85,6 @@ const en: Dictionary = {
     copyright: "© 2026 Agogica",
     privacy: "Privacy",
     contact: "Contact",
-    terms: "Terms",
     credit: "Powered by diveinai",
   },
   privacy: {
@@ -160,10 +156,9 @@ const en: Dictionary = {
 const pl: Dictionary = {
   tagTop: "Status: Przed premierą",
   tagBottom: "Agogica // Music Tech // Wczesny dostęp",
-  chip: "Prywatna beta",
   h1Line1: "Przygotuj swój",
   h1Line2: "zespół.",
-  lead: "Wyjdź poza zwykły click track. Agogica to sieć synchronizacji w czasie rzeczywistym, która łączy muzyków za pomocą ich własnych urządzeń. Niezależnie od tego, czy polegasz na precyzyjnym sieciowym kliku, czy na elastycznych bodźcach sensorycznych – utrzymaj cały zespół w nienagannej koordynacji i natychmiast zsynchronizowany z partyturą.",
+  lead: "Wyjdź poza zwykły click track. Agogica to sieć synchronizacji w czasie rzeczywistym, która łączy muzyków za pomocą ich własnych urządzeń. Niezależnie od tego, czy polegasz na precyzyjnym sieciowym kliku, czy na elastycznych bodźcach sensorycznych – utrzymaj cały zespół w nienagannej koordynacji i natychmiastowej zsynchronizacji z partyturą.",
   emailPlaceholder: "Podaj swój adres e-mail",
   cta: "Dołącz do listy oczekujących",
   submitting: "Dołączanie…",
@@ -172,16 +167,15 @@ const pl: Dictionary = {
   meta: {
     interfaceTitle: "Interfejs",
     interfaceDesc:
-      "Elastyczna synchronizacja sensomotoryczna. Wybierz spośród sieciowego dźwięku, nadchodzących ciągłych bodźców wizualnych (Ghost-UI) lub dotykowych wyzwalaczy Bluetooth.",
+      "Elastyczna synchronizacja sensomotoryczna. Dopasowuje się do Twojego czytnika partytury i warunków występu.",
     architectureTitle: "Architektura",
     architectureDesc:
-      "Bezproblemowa sieć BYOD umożliwiająca natychmiastową, globalną nawigację po partyturze i nienagannie zsynchronizowane śledzenie taktów na całej scenie.",
+      "Bezproblemowa sieć BYOD umożliwiająca natychmiastową, globalną nawigację po partyturze i nienagannie zsynchronizowane śledzenie taktów na całej scenie.",
   },
   footer: {
     copyright: "© 2026 Agogica",
     privacy: "Prywatność",
     contact: "Kontakt",
-    terms: "Regulamin",
     credit: "Napędzane przez diveinai",
   },
   privacy: {
