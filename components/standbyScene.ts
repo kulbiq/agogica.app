@@ -124,6 +124,19 @@ export function startStandbyScene(
   panel.addEventListener("mousemove", onMove);
   panel.addEventListener("mouseleave", onLeave);
 
+  // Snap to the correct final layout when crossing the desktop/mobile breakpoint.
+  // The time-based intro only runs for the width at mount, so without this a
+  // resize across 880px (e.g. mobile → desktop) would leave the copy at its base
+  // opacity:0 and the panel full-width (canvas hidden).
+  const wideMql = window.matchMedia("(min-width: 881px)");
+  const applyMode = (isWide: boolean) => {
+    content.style.opacity = "1";
+    content.style.transform = "none";
+    right.style.flexBasis = isWide ? "50%" : ""; // "" → let CSS control on mobile
+  };
+  const onWidthChange = (e: MediaQueryListEvent) => applyMode(e.matches);
+  wideMql.addEventListener("change", onWidthChange);
+
   // ---- Intro reveal: copy fades up, then the panel narrows to half ----
   function applyIntro(t: number) {
     // On mobile the reveal is a CSS fade-in (.content animation); leave it alone.
@@ -390,6 +403,7 @@ export function startStandbyScene(
     cancelAnimationFrame(raf);
     ro.disconnect();
     themeMql.removeEventListener("change", onTheme);
+    wideMql.removeEventListener("change", onWidthChange);
     panel.removeEventListener("mousemove", onMove);
     panel.removeEventListener("mouseleave", onLeave);
   };

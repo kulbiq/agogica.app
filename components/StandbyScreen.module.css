@@ -287,7 +287,8 @@
     flex: none;
     border: none;
     z-index: 0;
-    opacity: 0.5;
+    opacity: 0;
+    animation: ag-left-in 0.7s ease 0.05s forwards;
     pointer-events: none;
     cursor: default;
   }
@@ -351,9 +352,24 @@
     transform: none;
   }
 }
+@keyframes ag-left-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .content {
     animation: none;
     opacity: 1;
+  }
+}
+/* Backdrop fade is mobile-only, so its reduced-motion fallback must be too. */
+@media (max-width: 880px) and (prefers-reduced-motion: reduce) {
+  .left {
+    animation: none;
+    opacity: 0.5;
   }
 }
