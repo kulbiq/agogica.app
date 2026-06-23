@@ -126,10 +126,8 @@ export function startStandbyScene(
 
   // ---- Intro reveal: copy fades up, then the panel narrows to half ----
   function applyIntro(t: number) {
-    if (!desktopIntro) {
-      if (content.style.opacity !== "1") content.style.opacity = "1";
-      return;
-    }
+    // On mobile the reveal is a CSS fade-in (.content animation); leave it alone.
+    if (!desktopIntro) return;
     const f = Math.min(1, t / 1.0);
     const e = easeOut(f);
     content.style.opacity = e.toFixed(3);
