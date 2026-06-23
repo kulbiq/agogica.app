@@ -77,12 +77,7 @@ export default function StandbyScreen({
 
         <section ref={rightRef} className={styles.right}>
           <div ref={contentRef} className={styles.content}>
-            <div className={styles.wordmark}>Agogica.app</div>
-
-            <div className={styles.chip}>
-              <span className={styles.dot} />
-              <span className={styles.chipLabel}>{dict.chip}</span>
-            </div>
+            <div className={styles.wordmark}>agogica.app</div>
 
             <h1 className={styles.h1}>
               {dict.h1Line1}
@@ -135,7 +130,6 @@ export default function StandbyScreen({
           <span>{dict.footer.copyright}</span>
           <Link href="/privacy">{dict.footer.privacy}</Link>
           <a href={`mailto:${CONTACT_EMAIL}`}>{dict.footer.contact}</a>
-          <a href="#">{dict.footer.terms}</a>
         </div>
         <a
           className={styles.credit}

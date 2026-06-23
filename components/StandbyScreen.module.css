@@ -134,6 +134,9 @@
   color: var(--ink-light);
   max-width: 450px;
   margin: 0 0 46px;
+  text-align: justify;
+  text-justify: inter-word;
+  text-indent: 1.5em;
 }
 
 .form {
