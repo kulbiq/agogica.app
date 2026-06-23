@@ -1,5 +1,5 @@
 /** Site-wide constants used across pages (brand name, contact address). */
-export const SITE_NAME = "Agogica.app";
+export const SITE_NAME = "agogica.app";
 export const CONTACT_EMAIL = "mka@diveinai.pl";
 
 /** Public base URL – used in emails for absolute links. Override per env. */
