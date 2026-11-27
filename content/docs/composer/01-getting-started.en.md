@@ -29,7 +29,7 @@ Every Composer window shows the whole ensemble, and you can move any player from
 Moving a player writes that player's own track's parameters, so automation lands on the right track.
 3. Drag the players where they should stand, then play.
 
-![The Composer editor shows the ensemble on the map in Grid view.](shot:editor)
+![The Composer editor shows the ensemble on the map in Grid view.](shot:docs-editor)
 
 Official releases ask once whether you want to share anonymous usage data, and nothing is sent unless you choose yes.
 You can change this at any time with the **Share usage data** switch in **Settings**.

@@ -73,7 +73,7 @@ lib/
   docs.ts             listDocs() / getDoc() – Markdown product docs (marked)
 scripts/composer-shot.* Composer's product images from its current editor: a table of named shots (bun run shot:composer [name...])
 scripts/agogica-shot.*  Agogica's product image: two simulator screenshots in one session (steps in the script)
-content/docs/<product>/  User docs: NN-slug.en.md + NN-slug.pl.md (order = NN, title = first # heading); ![Caption](shot:name) shows a product picture
+content/docs/<product>/  User docs: NN-slug.en.md + NN-slug.pl.md (order = NN, title = first # heading); ![Caption](shot:docs-name) shows a docs picture: docs-* shots in scripts/composer-shot.ts carry red frames (`mark`), drawn around the real UI elements at capture time so they follow the editor
 public/samples/          Sample projects linked from the docs (Holst's Mars for MuseScore, OpenScore CC0, Composer on all 64 tracks)
 tests/unit/            Unit tests of pure logic (bun run test, ~0.1 s)
 tests/e2e/             End-to-end journeys: pages (bun run e2e)

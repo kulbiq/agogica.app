@@ -18,7 +18,7 @@ Moving a player never bends the pitch: its delay settles and crossfades.
 
 Click **Settings** (the sliders icon at the right of the top bar) to adjust options that apply to the whole plugin across every scene.
 
-![The Settings popover displays the plugin options and version details.](shot:settings)
+![The Settings popover displays the plugin options and version details.](shot:docs-settings)
 
 - **Distance level**: Sets how many dB quieter a player becomes each time its distance doubles (2.5 dB by default).
 - **Delay stretch from** and **Delay stretch to**: Make far players arrive later than physics says, while nearby places stretch alike.

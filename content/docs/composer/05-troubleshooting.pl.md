@@ -11,7 +11,7 @@ Naraz aktywne może być tylko jedno okno edytora Composera.
 Gdy inne okno Composera jest już otwarte, kolejne wyświetla komunikat „Composer is already open” z przyciskiem **Open here anyway**.
 Kliknij **Open here anyway**, aby przenieść edytor do tego okna.
 
-![Kolejne okno wyświetla komunikat Composer is already open z przyciskiem Open here anyway.](shot:already-open)
+![Kolejne okno wyświetla komunikat Composer is already open z przyciskiem Open here anyway.](shot:docs-already-open)
 
 ## Usuwanie Composera
 

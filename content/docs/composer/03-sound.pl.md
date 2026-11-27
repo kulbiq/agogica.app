@@ -18,7 +18,7 @@ Przesuwanie muzyka nigdy nie zmienia wysokości dźwięku: opóźnienie płynnie
 
 Kliknij **Settings** (ikonę suwaków po prawej stronie górnego paska), aby zmienić opcje wspólne dla całej wtyczki we wszystkich scenach.
 
-![Panel Settings wyświetla opcje wtyczki i informacje o wersji.](shot:settings)
+![Panel Settings wyświetla opcje wtyczki i informacje o wersji.](shot:docs-settings)
 
 - **Distance level**: Określa, o ile dB cichszy staje się muzyk przy każdym podwojeniu odległości (domyślnie 2,5 dB).
 - **Delay stretch from** i **Delay stretch to**: Sprawiają, że dalsi muzycy docierają później, niż wynika z fizyki, podczas gdy bliskie miejsca rozciągają się jednakowo.

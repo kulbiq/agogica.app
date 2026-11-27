@@ -11,7 +11,7 @@ Only one Composer editor window is active at a time.
 When another Composer window is already open, a window shows "Composer is already open" with **Open here anyway**.
 Click **Open here anyway** to bring the editor to that window.
 
-![Another window shows Composer is already open with the Open here anyway button.](shot:already-open)
+![Another window shows Composer is already open with the Open here anyway button.](shot:docs-already-open)
 
 ## Removing Composer
 

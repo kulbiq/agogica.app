@@ -17,7 +17,7 @@ Lista **Players** po lewej stronie zaczyna się nagłówkiem z napisem „Player
 Jako pierwszy pojawia się wiersz **Listener**, a pod nim po jednym wierszu dla każdego muzyka z ikoną instrumentu, nazwą, znacznikiem **This track** przy ścieżce tego okna oraz miernikiem poziomu.
 Muzyk złożony z kilku ścieżek wyświetla liczbę ścieżek i można go rozwinąć, aby je zobaczyć.
 
-![Lista Players pokazuje muzyka Horns rozwiniętego na dwie ścieżki.](shot:players)
+![Lista Players pokazuje muzyka Horns rozwiniętego na dwie ścieżki.](shot:docs-players)
 
 Zaznacz wiersz, aby otworzyć **Edit player**, gdzie możesz ustawić:
 
@@ -47,7 +47,7 @@ W trybie **Binaural** klawisze Q i E obracają słuchacza, a R ustawia go na wpr
 Użyj W, A, S i D, aby chodzić, przytrzymaj Shift, aby poruszać się szybciej, przeciągnij, aby się rozejrzeć, naciśnij R, aby spojrzeć na wprost, Spację, aby wstać lub usiąść, i Esc, aby wrócić na mapę.
 - **Audience**: Włącz **Audience**, aby malować miejsca dla publiczności na planie sali narzędziem **Paint**, usuwać je narzędziem **Erase** lub zaznaczać narzędziem **Select**.
 
-![Widok 3D pokazuje siedzących muzyków z plakietkami nazw z miejsca słuchacza.](shot:room-3d)
+![Widok 3D pokazuje siedzących muzyków z plakietkami nazw z miejsca słuchacza.](shot:docs-room-3d)
 
 ## Sceny A-H
 
@@ -55,7 +55,7 @@ Scena to alternatywny układ całego zespołu: pozycje wszystkich muzyków, rozm
 Przełączenie sceny zapisuje bieżący układ i przywołuje wybrany.
 Pusta scena jest oznaczona linią przerywaną i zaczyna jako kopia bieżącego układu.
 
-![Scena B ustawia muzyków w kręgu wokół słuchacza.](shot:scenes-b)
+![Scena B ustawia muzyków w kręgu wokół słuchacza.](shot:docs-scenes-b)
 
 ## Automatyka
 

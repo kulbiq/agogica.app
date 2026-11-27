@@ -17,7 +17,7 @@ The **Players** list on the left starts with a header showing "Players", the pla
 The **Listener** row appears first, followed by one row per player with its instrument icon, name, a **This track** tag on the window's own track, and a level meter.
 A player made of several tracks shows the number of tracks and can be expanded to list them.
 
-![The Players list shows the Horns player expanded into its two tracks.](shot:players)
+![The Players list shows the Horns player expanded into its two tracks.](shot:docs-players)
 
 Select a row to open **Edit player**, where you can adjust:
 
@@ -47,7 +47,7 @@ In **Binaural**, Q and E turn the listener and R faces it front.
 Use W, A, S and D to walk, hold Shift to move faster, drag to look around, press R to face front, press Space to stand up or sit down, and press Esc to return to the map.
 - **Audience**: Toggle **Audience** to paint seats onto the floor plan with **Paint**, remove them with **Erase**, or select them with **Select**.
 
-![The 3D view shows players seated with name pins from the listener's seat.](shot:room-3d)
+![The 3D view shows players seated with name pins from the listener's seat.](shot:docs-room-3d)
 
 ## Scenes A-H
 
@@ -55,7 +55,7 @@ A scene is an alternative layout of the whole ensemble: every player's position,
 Switching scenes stores the current layout and recalls the other one.
 An empty scene is drawn dashed and starts as a copy of the current layout.
 
-![Scene B places the players in a ring around the listener.](shot:scenes-b)
+![Scene B places the players in a ring around the listener.](shot:docs-scenes-b)
 
 ## Automation
 

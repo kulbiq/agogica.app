@@ -29,7 +29,7 @@ Każde okno Composera pokazuje cały zespół, a każdego muzyka możesz przesuw
 Przesunięcie muzyka zapisuje parametry jego własnej ścieżki, więc automatyka trafia na właściwą ścieżkę.
 3. Przeciągnij muzyków tam, gdzie mają stać, i odtwórz utwór.
 
-![Edytor Composera pokazuje zespół na mapie w widoku Grid.](shot:editor)
+![Edytor Composera pokazuje zespół na mapie w widoku Grid.](shot:docs-editor)
 
 Oficjalne wydania pytają jednorazowo, czy chcesz udostępniać anonimowe dane o użyciu, i nic nie jest wysyłane, dopóki nie wyrazisz zgody.
 Możesz to zmienić w dowolnym momencie przełącznikiem **Share usage data** w **Settings**.
