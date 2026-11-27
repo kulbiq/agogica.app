@@ -1,8 +1,13 @@
-# Agogica – App
+# Agogica Platform
 
-A high-fidelity synchronization platform for ensemble music performance. This
-repository hosts the **Agogica web app**, starting with the **Standby / waitlist
-landing page**.
+The public website for Agogica, in one repository: the landing page, product pages for
+**Agogica** - the ensemble app - and **Agogica Composer**, the product docs and the privacy
+statement. It is stateless: no database, no sign-in, no user data. The products themselves live
+in their own repos, which also build and publish their installers (GitHub Releases).
+
+**Names:** *Agogica* is the brand and its flagship ensemble app (later also on phones);
+*Agogica Composer* is the DAW plugin ("Composer" alone only where the context is clear, like
+the header navigation).
 
 > Agogica is a cross-platform network for synchronizing time and *agogics* in
 > ensemble music. It connects musicians' own devices (BYOD) into one real-time
@@ -12,7 +17,7 @@ landing page**.
 
 ## Tech stack
 
-- **Next.js 15** (App Router) + **React 19** + **TypeScript** (strict).
+- **Next.js 16** (App Router) + **React 19** + **TypeScript** (strict).
 - **CSS Modules** for component styles; **CSS custom properties** in
   `app/globals.css` for design tokens.
 - **`next/font/google`** for typography (no `<link>` font tags – avoids layout
@@ -22,35 +27,56 @@ landing page**.
 ## Commands
 
 ```bash
-npm install      # install deps
-npm run dev      # local dev server (http://localhost:3000)
-npm run build    # production build (run before declaring a change done)
-npm run start    # serve the production build
-npm run lint     # eslint via next lint
+bun install             # install deps (Bun is the package manager – no npm lockfile)
+bun run dev             # local dev server (http://localhost:3000)
+bun run build           # production build (run before declaring a change done)
+bun run start           # serve the production build
+bun run lint            # eslint (flat config in eslint.config.mjs)
+bun run test            # unit tests (tests/unit, bun:test - no browser, no network)
+bun run e2e             # end-to-end (needs bun run dev + Chrome; no database or env file)
 ```
 
 ## Project structure
 
 ```
 app/
-  layout.tsx          Root layout – fonts, <html lang>, <Analytics/>, font CSS vars
+  layout.tsx          Root layout – fonts, <html lang>, <CookieConsent/>, font CSS vars
   globals.css         Design tokens (:root) + dark theme + smooth-scroll + ag-blink keyframe
-  page.tsx            Detects locale, renders <StandbyScreen dict=… locale=…/>
+  page.tsx            Home: <HomeHero/> + <ProductShowcase/> + <SiteFooter/>
+  composer/, agogica/ Product pages – two-liners calling lib/productPage.tsx
+  composer/docs/      Product docs (Markdown from content/docs/composer, lib/docs.ts)
   privacy/page.tsx    Localized Privacy Statement page (/privacy)
-  api/waitlist/route.ts   POST endpoint – validates email, appends to Sheet, emails notice
 components/
-  StandbyScreen.tsx          Client component – markup, form state, intro wiring
-  StandbyScreen.module.css   All Standby layout/styles (values mirror the design 1:1)
+  HomeHero.tsx               Client – split-screen hero, canvas + intro wiring, product CTAs
+  HomeHero.module.css        Hero layout/styles (values mirror the Standby design 1:1)
   standbyScene.ts            Canvas ambient animation + intro reveal (rAF loop)
+  ProductShowcase.tsx        Home: alternating product blocks (Composer first), headed by what the product does
+  ProductPage.tsx            Product page: hero (headline + picture), features (rows with pictures), DAWs, download + requirements
+  ProductMeta.tsx            The label row over a product headline: NAME · KIND + status chip
+  SiteHeader.tsx / SiteFooter.tsx   Shared chrome: nav bar (products, Docs, GitHub, theme, EN/PL, Get Composer) and column footer
+  ProductShot.tsx            16:10 screenshot frame with a placeholder
+  Site.module.css            Shared styles: sections, buttons, chips, header/footer
+  LanguageSwitch.tsx         EN/PL toggle → setLocale server action
   PrivacyScreen.tsx          Privacy page UI (server component) + .module.css
-  Analytics.tsx              GA4 scaffold – Consent Mode v2, gated on NEXT_PUBLIC_GA_ID
+  DocsScreen.tsx             Docs layout: page list, article, previous/next
+  CookieConsent.tsx          Analytics consent banner
 lib/
   i18n.ts             Locale type, dictionaries (en/pl), detectLocale(), getDictionary()
-  google.ts           Sheets via OAuth user account: appendWaitlistRow()
-  mailer.ts           SMTP (nodemailer): sendNotificationEmail(), sendWelcomeEmail()
-  emailTemplates.ts   Styled HTML welcome email (en/pl), matches the site design
-  consent.ts          grant/denyAnalyticsConsent() – for the future cookie banner
+  locale.ts           getLocale() – ag-locale cookie, else Accept-Language (server)
+  setLocale.ts        Server action behind the EN/PL switch
+  analytics.ts        PostHog in the browser: initAnalytics(), applyConsent(), track(), captureError()
+  telemetry.ts        PostHog on the server: serverError()
   site.ts             SITE_NAME, CONTACT_EMAIL constants
+  products.ts         PRODUCTS (status + GitHub repo per slug), ProductSlug, PRODUCT_ASSETS (screenshot, feature pictures, DAWs)
+  releases.ts         getLatestRelease() + releaseFromGithub() – the GitHub release → page mapping
+  productPage.tsx     Data loading + metadata for the product routes
+  docs.ts             listDocs() / getDoc() – Markdown product docs (marked)
+scripts/composer-shot.* Composer's product images from its current editor: a table of named shots (bun run shot:composer [name...])
+scripts/agogica-shot.*  Agogica's product image: two simulator screenshots in one session (steps in the script)
+content/docs/<product>/  User docs: NN-slug.en.md + NN-slug.pl.md (order = NN, title = first # heading); ![Caption](shot:name) shows a product picture
+public/samples/          Sample projects linked from the docs (Holst's Mars for MuseScore, OpenScore CC0, Composer on all 64 tracks)
+tests/unit/            Unit tests of pure logic (bun run test, ~0.1 s)
+tests/e2e/             End-to-end journeys: pages (bun run e2e)
 standby-landing-page-redesign/   Original Claude Design handoff bundle (reference only)
 ```
 
@@ -96,7 +122,13 @@ Hairlines: `--line` `rgba(15,23,42,.10)`, `--line-strong` `rgba(15,23,42,.20)`,
 | Hanken Grotesk   | `--font-body`         | Body copy – humanist sans, high legibility |
 | JetBrains Mono   | `--font-mono`         | Labels · data · protocol. UPPERCASE, tracking 0.14–0.20em |
 
-Type scale: H1 64 (mobile 48 / 38) · Lead 20 italic · Body 14 · Label 11.
+Type scale: home hero H1 64 (follows its column below 1440px wide; mobile 48 / 38) · Lead 20 italic · Body 16 · Label 11.
+Page headings are fluid tokens in `app/globals.css` (`--text-h1` 30-48, `--text-h2` 30-44, `--text-h3` 22-30), used through
+`.h1` / `.h2` / `.h3` in `Site.module.css`; section padding and page gutter are `--space-section` and `--gutter`.
+Layout breakpoints: 880 (the header folds to two rows too) and 560.
+
+**Headlines say what the product does.** A product's `tagline` is its headline (the `h1` on its page, the `h3` of its home
+block); the product name sits above it in the label row (`ProductMeta`). Every section opens with a real heading, never a chip alone.
 
 ### Spacing, radius & motion
 
@@ -111,7 +143,13 @@ Type scale: H1 64 (mobile 48 / 38) · Lead 20 italic · Body 14 · Label 11.
     self-eased inline – **no CSS transitions/WAAPI on the canvas** (the original
     design runtime stalled them; we keep the pattern so timing stays identical).
 
-### Standby canvas
+### Page motion
+
+One vocabulary in `globals.css`: `.enter` / `.enter-right` for the first screen on load,
+`.reveal` / `.reveal-left` / `.reveal-right` for parts arriving on scroll (scroll-driven
+`animation-timeline: view()`, no script). Nothing travels under `prefers-reduced-motion`.
+
+### Hero canvas
 
 `standbyScene.ts` ships four ambient concepts, switchable via config:
 `"Ictus Rings"` (default), `"Levare Pendulum"`, `"Pulse Network"`,
@@ -123,79 +161,88 @@ canvas. Below 880px the canvas becomes a faint decorative backdrop.
 
 ## Theming (light / dark)
 
-The app auto-detects the OS/browser colour scheme via `prefers-color-scheme` –
-there is no manual toggle. The dark theme is defined entirely as token overrides
+The theme follows the OS/browser colour scheme (`prefers-color-scheme`) until the visitor picks one with
+the header's toggle (`components/ThemeToggle.tsx`): the choice is `localStorage["ag-theme"]` and
+`<html data-theme>`, set before paint by `HEAD_SCRIPT` (`lib/headScript.ts`, a plain module: a constant exported from a "use client" file reaches the server as a stub). Never write
+`@media (prefers-color-scheme)` in a component: add a token to both dark blocks in `globals.css`
+(e.g. `--icon-filter`, `--show-light`/`--show-dark`, which pick a picture's theme variant). The dark theme is defined entirely as token overrides
 in `app/globals.css` (`@media (prefers-color-scheme: dark)`); the slate inverts
 (deep-slate paper, light-slate ink) and `color-scheme: light dark` lets native
 controls follow. The **accent stays unchanged** across themes.
 
 The canvas can't read CSS classes, so its stroke/fill colour comes from the
 `--ink-rgb` triplet token. `standbyScene.ts` reads it via `getComputedStyle` and
-refreshes on the `prefers-color-scheme` `change` event, so the animation tracks
+refreshes on the `prefers-color-scheme` `change` event and the toggle's `ag-theme` event, so the animation tracks
 the theme live. When adding canvas drawing, use that `INK` value – don't hardcode
 `15,23,42`.
 
 ## Internationalization (i18n)
 
-Supported locales: **English (default)** and **Polish**. Detection is
-**server-side** from the request `Accept-Language` header (`detectLocale` in
-`lib/i18n.ts`, honouring `q=` quality ordering), done in both `app/layout.tsx`
-(sets `<html lang>`) and `app/page.tsx` (passes the dictionary to the screen).
-Rendering server-side means the correct copy is in the first paint – no flash.
-Using `headers()` makes the route dynamic (`ƒ`), which is expected.
+Supported locales: **English (default)** and **Polish**. Every page resolves the
+locale **server-side** with `getLocale()` (`lib/locale.ts`): the `ag-locale` cookie
+(set by the EN/PL switch, `components/LanguageSwitch.tsx` → `setLocale` server
+action) wins, else the `Accept-Language` header (`detectLocale` in `lib/i18n.ts`,
+honouring `q=` quality ordering). `app/layout.tsx` uses it for `<html lang>`, pages
+for their dictionary. Rendering server-side means the correct copy is in the first
+paint – no flash. Reading cookies/headers makes routes dynamic (`ƒ`), as expected.
+
+The home hero's top row (the EN/PL switch) stays hidden until the intro
+ends: on desktop `standbyScene.ts` sets `data-intro-done` on the right panel once it
+settles; on mobile a CSS delay follows the copy's fade.
 
 - All user-facing copy lives in `lib/i18n.ts` – **never hardcode strings** in
-  `StandbyScreen.tsx`. Add a key to the `Dictionary` interface and fill it in
+  components. Product copy is `dict.products.<slug>` (marked DRAFT until reviewed). Add a key to the `Dictionary` interface and fill it in
   both `en` and `pl` (TypeScript enforces completeness).
 - To add a locale: extend the `Locale` union, add its dictionary, and add its
   base tag to `detectLocale`. Anything unmatched falls back to English.
 
-## Waitlist (Google Sheets via OAuth + SMTP)
+## Products & releases
 
-The form POSTs `{ email, locale, browserLanguage }` to
-`app/api/waitlist/route.ts` (Node runtime). On a valid email it does three things:
+- `lib/products.ts` is the only product registry: `PRODUCTS` (status `beta | soon | available` +
+  GitHub `owner/repo` per slug) and `PRODUCT_ASSETS` (screenshot, DAW list). Names and copy are
+  `dict.products.<slug>` in `lib/i18n.ts` (marked DRAFT until reviewed).
+- **Releases come from GitHub.** `getLatestRelease(slug)` (`lib/releases.ts`) reads
+  `https://api.github.com/repos/<repo>/releases/latest` (the answer, "no release" included, is cached 5 minutes with `unstable_cache`;
+  optional `GITHUB_TOKEN` raises the rate limit); `releaseFromGithub(json)` maps it. A private repo
+  or one without a release gives 404, and the page shows "The first release is on its way".
+- **Asset naming rule = the contract with the product repos:** an asset belongs to a platform when
+  its file name contains `macos`, `windows` or `linux` (case-insensitive); when several match, an
+  installer (.pkg, .dmg, .exe, .msi) wins, and checksums/signatures beside it (`.sha256`, `.sig`, ...) are
+  skipped. A new release reaches the site within 5 minutes by itself; CI never has to bump links.
+  In development (or with `RELEASE_MOCK=true`) a product without a release gets a mock one, marked
+  "Mock" on the page, so the download UI can be seen. GitHub's "latest" skips drafts and prereleases, so test
+  builds go out as prereleases and never reach the site; public betas are normal releases.
+  Keep this rule in `releaseFromGithub` only, and its unit test (`tests/unit/releases.test.ts`) in step.
+- **Product pages:** once a release exists, the hero button downloads the visitor's platform
+  (`detectPlatform`: the Sec-CH-UA-Platform hint or the User-Agent, read on the server, so no
+  flicker; phones get the first asset), with "Other platforms" jumping to `#download`. That section
+  lists every platform as a chip (available or "· soon") and one button per asset, the visitor's first.
+  Features with pictures are a `FeatureTour` (list + large picture, advancing every 6.5 s; the
+  progress bar's animation is the timer; hover, focus and the pause button stop it). Version and date come from that one release. There is no installer app and no update check: users download the installer and
+  run it, and download the newer one to update.
+- Composer's images (`public/products/composer/<shot>-{dark,light}.png`, one per site theme) are
+  generated, not drawn: `bun run shot:composer` runs agogica-composer's UI with its
+  dev mock in Chrome (which seats an orchestra) and captures every shot in the script's table;
+  `hero` is tilted over a stage floor (`scripts/composer-shot.html`), the rest are straight on.
+  `PRODUCT_ASSETS.composer.featureShots` pairs one shot with each entry of `products.composer.features`,
+  in order. Show only what a release contains: the Tracker is not released, so shots stay in Stereo.
+  After regenerating, delete `.next/cache/images` (the optimizer caches by URL).
+- **Docs** live here, not in the product repos: `content/docs/<product>/NN-slug.<en|pl>.md`.
+  English is the reference (a page exists when its `.en.md` does; Polish falls back to it).
+  Quote the product's UI labels as they appear (Composer's UI is English).
+  A product gets a Docs button once it has pages; add its route like `app/composer/docs` and
+  list it in `outputFileTracingIncludes` (`next.config.mjs`) so Vercel ships the files.
 
-1. **Append to a Google Sheet** (`lib/google.ts`, Sheets API authed with **OAuth2
-   for your user account** – not a service account) – row `[timestamp, email,
-   displayedLocale, browserLanguage, userAgent]`. `displayedLocale` is the UI
-   language shown (`en`/`pl`); `browserLanguage` is the user's raw preferred
-   browser tag (e.g. `de-DE`) captured client-side, stored even when the page
-   fell back to English. Capturing the signup is critical: failure → `500
-   storage_failed`.
-2. **Notify the operator** (`lib/mailer.ts`, SMTP → `NOTIFY_EMAIL_TO`, plain text).
-3. **Email the user** a styled **HTML confirmation** (`lib/emailTemplates.ts`),
-   localized and matching the site's design, with an **Unsubscribe** link.
+## Testing
 
-Both emails go over **standard SMTP via nodemailer** and are best-effort:
-failures are logged and never lose the signup. The response reports
-`{ ok: true, notified, welcomed }`.
+- **Tests are a pyramid - keep them minimal.** Pure logic (locales, the GitHub release mapping)
+  is unit-tested in `tests/unit`; `tests/e2e` has one file per journey (one `bun test` process
+  each) that checks the wiring through the real site (layout at every width, theme and language,
+  docs, language switch, the download section), not the logic again. Merge a new case into an
+  existing test when it checks the same behaviour; add an e2e test only for a new journey.
+- E2E needs only `bun run dev` and Chrome. Its download check accepts both "first release is on
+  its way" and "Download for ..." links, because the answer depends on the product repos.
 
-**Unsubscribe:** the email's link is HMAC-signed (`lib/unsubscribe.ts`,
-`UNSUBSCRIBE_SECRET`). It opens `/unsubscribe` → a confirm button POSTs to
-`/api/unsubscribe`, which **moves** the row from the `Enrolled` tab to `Resigned`
-(`unsubscribeEmail` in `lib/google.ts`) – data preserved, not deleted. POST-on-
-confirm prevents email scanners from auto-unsubscribing; the move is idempotent.
-
-The client (`StandbyScreen.tsx`) tracks `idle | submitting | success | error`
-and shows the localized success/error copy.
-
-**Setup (see `.env.example` + README):**
-- **Sheets (OAuth, your account):** create an OAuth client of type **Desktop app**
-  in Google Cloud, put the ID/secret in `.env.local`, then run
-  `npm run auth:google` (`scripts/google-auth.mjs`) – it runs the loopback OAuth
-  flow and writes `GOOGLE_OAUTH_REFRESH_TOKEN` back. Set
-  `GOOGLE_SHEETS_SPREADSHEET_ID`. The sheet is yours, so no sharing needed.
-- **SMTP:** set `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` (Gmail/
-  Workspace needs 2FA + an app password), plus optional `MAIL_FROM` /
-  `NOTIFY_EMAIL_TO`.
-- Local secrets go in `.env.local` (gitignored). Never commit real keys.
-- **Batch emailing later:** the Sheet is the source of truth; export emails into a
-  dedicated provider (Brevo/Mailchimp/MailerLite) for campaigns. Google Groups is
-  possible (re-authorize OAuth with `admin.directory.group`) but weaker for
-  newsletters – see README.
-
-Validation: server-side regex + length cap; the endpoint never trusts the
-client. Email regex lives in the route handler.
 
 ## Privacy page & Analytics
 
@@ -204,30 +251,28 @@ client. Email regex lives in the route handler.
   smooth staggered fade-up (respects `prefers-reduced-motion`). Copy lives under
   `dict.privacy` in `lib/i18n.ts`. Linked from the footer; Contact is a `mailto:`
   to `CONTACT_EMAIL`.
-- **Google Analytics** (`components/Analytics.tsx`, root layout) is GA4 via
-  `gtag.js` in **Consent Mode v2 – Advanced**, gated on `NEXT_PUBLIC_GA_ID`.
-  Order matters: a `beforeInteractive` script sets all consent **defaults to
-  denied** (`ad_storage`, `ad_user_data`, `ad_personalization`,
-  `analytics_storage`, + `wait_for_update:500`) *before* `gtag.js` loads, then
-  the tag loads and `config` runs. Per Google's advanced model, the tag DOES load
-  and sends **cookieless pings** while denied (no cookies/identifiers stored,
-  EEA-compliant) – analytics cookies are only written after consent. The banner
-  calls `consent update` (`lib/consent.ts`) to flip `analytics_storage` to
-  granted/denied; a stored "granted" choice is re-applied in the default script.
-  (To send NO request at all before consent, switch to Basic mode – block the tag
-  until consent – at the cost of conversion modelling.)
-- **Cookie consent banner** (`components/CookieConsent.tsx`, mounted in the root
-  layout). Localized (`dict.consent`), slate-styled, fixed to the bottom. Accept
-  → `grantAnalyticsConsent()`, Decline → `denyAnalyticsConsent()` (lib/consent.ts),
-  and the choice persists in `localStorage["ag-consent"]` and is re-applied on
-  load. **Visibility:** shows when `NEXT_PUBLIC_GA_ID` is set and the user hasn't
-  chosen yet – OR always when `NEXT_PUBLIC_CONSENT_DEBUG=true` (preview mode; it
-  also stays on screen after a click and shows a small "Debug" marker).
-  - Preview it locally: set `NEXT_PUBLIC_CONSENT_DEBUG=true` in `.env.local`
-    (already enabled there) and restart the dev server. Turn it off (blank/false)
-    for production.
-  - When GA goes live, update the Privacy Statement copy to say analytics is
-    active (it currently says "upcoming").
+- **PostHog (EU Cloud)** - error tracking, web analytics, session replay; Google
+  Analytics was removed (2026-10-02). Everything is a no-op without
+  `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (dev logs a loud console error).
+  - Browser: `instrumentation-client.ts` -> `lib/analytics.ts` (`initAnalytics`, `applyConsent`,
+    `track`, `captureError`); exception autocapture on; `app/global-error.tsx` reports root
+    crashes. Requests go through `/ingest` (rewrite in `next.config.mjs`) so ad blockers don't
+    drop error reports.
+  - **Consent model: cookieless until Accept.** Before a choice and after Decline, persistence
+    is `memory` (no cookies/storage, fresh anonymous id per page load: errors + anonymous page
+    views only). Accept switches to `localStorage+cookie` and starts session replay (inputs
+    masked). The stored choice is applied when PostHog starts.
+  - Server: `lib/telemetry.ts` (`serverError`, posthog-node, sent after the response via
+    `after()`); `instrumentation.ts` `onRequestError` reports unhandled errors. Use `serverError`
+    instead of `console.error` in server code (it logs too). Never put emails or names in properties.
+  - The only cookie the site sets is `ag-locale`; the consent choice lives in localStorage.
+- **Cookie consent banner** (`components/CookieConsent.tsx`, root layout). Localized
+  (`dict.consent`), slate-styled, fixed to the bottom; Accept/Decline -> `saveConsent()`, the
+  choice persists in `localStorage["ag-consent"]`. Shows while no choice is stored, when the PostHog
+  token is set. Without a token in development (or with `NEXT_PUBLIC_CONSENT_DEBUG=true`, e.g. a
+  preview deploy) it is a working mock (`CONSENT_MOCK`): same flow, a "Mock" marker, the choice
+  logged with `console.info` instead of sent to PostHog. The footer's "Cookie settings"
+  (`CookieSettingsLink`) forgets the choice so the banner asks again.
 
 ## Conventions & rules
 
@@ -237,12 +282,10 @@ client. Email regex lives in the route handler.
 - **Use the tokens.** Reference `--ink`, `--paper`, `--font-*`, `--radius-*` etc.
   Do not hardcode hex values or font names in component CSS.
 - **Keep the accent sacred** – warm color only on the live pulse (see above).
-- **Client vs server:** keep interactivity (`StandbyScreen`, the canvas) in
+- **Client vs server:** keep interactivity (`HomeHero`, the canvas, forms) in
   client components; keep `page.tsx`/`layout.tsx` server components.
 - **CSS Modules** per component; global tokens/keyframes live in `globals.css`.
-- Run `npm run build` before considering a change complete.
-- The contact form currently resolves client-side only (shows a success
-  message). Wire it to a real endpoint before launch.
+- Run `bun run build` and `bun run lint` before considering a change complete.
 
 ## Brand glossary
 

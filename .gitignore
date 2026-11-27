@@ -19,8 +19,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# env
-.env*.local
+# env (secrets): everything but the annotated example
+.env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -28,3 +29,11 @@ next-env.d.ts
 
 # handoff artifacts (kept locally, not part of the app)
 /*.zip
+
+# e2e screenshots
+/.e2e/
+skills-lock.json
+.agents/
+
+# taste-skill working files
+/.taste-skill/

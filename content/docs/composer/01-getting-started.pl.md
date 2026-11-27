@@ -1,0 +1,51 @@
+# Pierwsze kroki
+
+Agogica Composer rozmieszcza każdy instrument Twojego utworu w wirtualnej przestrzeni, bezpośrednio w Twoim DAW.
+Słyszysz zespół z pozycji słuchacza, z zachowaniem kierunku i odległości.
+
+## Czego potrzebujesz
+
+- Maca z procesorem Apple silicon i systemem macOS 13 lub nowszym.
+- DAW wczytującego wtyczki VST3 lub Audio Unit: Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro i inne.
+
+## Instalacja i aktualizacja
+
+Każde wydanie to plik zip dla danej platformy, pobierany ze [strony Composera](/composer).
+Nie ma osobnego instalatora.
+
+- **macOS**: Otwórz archiwum zip dla macOS, które zawiera `Composer.vst3` i `Composer.component`.
+Skopiuj `Composer.vst3` do `~/Library/Audio/Plug-Ins/VST3`, a `Composer.component` do `~/Library/Audio/Plug-Ins/Components`.
+- **Windows**: Otwórz archiwum zip dla systemu Windows, które zawiera `Composer.vst3`.
+Skopiuj ten plik do `%LOCALAPPDATA%\Programs\Common\VST3` (uprawnienia administratora nie są potrzebne).
+
+Aby zaktualizować wtyczkę, zastąp dotychczasowe pliki nowszymi.
+Zamknij DAW całkowicie i uruchom go ponownie, aby wczytał zaktualizowaną wtyczkę (Dorico utrzymuje starszą wersję w pamięci do momentu zamknięcia swojego silnika audio).
+
+## Pierwsze kroki w DAW
+
+1. Wstaw Composer jako efekt na każdej ścieżce instrumentu: każda instancja to jeden muzyk.
+2. Otwórz dowolną instancję.
+Każde okno Composera pokazuje cały zespół, a każdego muzyka możesz przesuwać z dowolnego okna.
+Przesunięcie muzyka zapisuje parametry jego własnej ścieżki, więc automatyka trafia na właściwą ścieżkę.
+3. Przeciągnij muzyków tam, gdzie mają stać, i odtwórz utwór.
+
+![Edytor Composera pokazuje zespół na mapie w widoku Grid.](shot:editor)
+
+Oficjalne wydania pytają jednorazowo, czy chcesz udostępniać anonimowe dane o użyciu, i nic nie jest wysyłane, dopóki nie wyrazisz zgody.
+Możesz to zmienić w dowolnym momencie przełącznikiem **Share usage data** w **Settings**.
+
+## Przykładowy projekt
+
+Wypróbuj Composer na przykładowym projekcie: Gustav Holst, The Planets, Op. 32, I. Mars, the Bringer of War.
+To pełna orkiestra na 64 ścieżkach, a na każdej ścieżce jest już wstawiony Composer.
+To plik MuseScore Studio 4 (.mscz), który korzysta z wbudowanych brzmień MuseScore.
+To ciężki projekt, więc potrzebujesz komputera z pewnym zapasem mocy.
+Transkrypcja partytury jest autorstwa OpenScore i została udostępniona jako CC0 (domena publiczna).
+
+[Pobierz przykładowy projekt (.mscz, 1,7 MB)](/samples/holst-the-planets-mars.mscz)
+
+1. Otwórz plik w MuseScore Studio.
+2. Otwórz okno Composer na dowolnej ścieżce (w mikserze, w insercie Fx ścieżki).
+3. Włącz odtwarzanie i przesuwaj muzyków.
+
+Dalej: [Scena](/composer/docs/the-stage).

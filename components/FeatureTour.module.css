@@ -1,0 +1,148 @@
+/* Desktop: the list left, the picture right; phones: the picture on top. */
+.tour {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.side {
+  position: relative;
+}
+
+/* The pictures sit on top of each other; the active one slides and fades in. */
+.stage {
+  order: 2;
+  display: grid;
+  overflow: clip; /* the waiting pictures sit 24px aside; they must not widen the page */
+}
+.slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateX(24px) scale(0.985);
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.slide[data-active] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.tab {
+  display: block;
+  width: 100%;
+  padding: 18px 0 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-lighter);
+  transition: color 0.3s;
+}
+.tab:hover .title,
+.tab[aria-selected="true"] .title {
+  color: var(--ink);
+}
+/* The active feature's text opens smoothly (0fr to 1fr). */
+.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease;
+}
+.body > span {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-light);
+}
+.tab[aria-selected="true"] .body {
+  grid-template-rows: 1fr;
+}
+.tab[aria-selected="true"] .body > span {
+  padding-top: 8px;
+}
+/* Each row ends in a rule; the active one fills while its picture shows. */
+.track {
+  display: block;
+  height: 1px;
+  margin-top: 18px;
+  background: var(--line);
+}
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  animation: ag-tour 6.5s linear forwards;
+}
+.tour:hover .bar,
+.tour:focus-within .bar,
+.tour[data-paused] .bar {
+  animation-play-state: paused;
+}
+@keyframes ag-tour {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--ink-lighter);
+  cursor: pointer;
+}
+.pause:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+@media (max-width: 880px) {
+  .tour {
+    grid-template-columns: 1fr;
+  }
+  .stage {
+    order: 0;
+  }
+}
+
+/* Reduced motion: no advancing (no bar to end), pictures switch without travel. */
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .pause {
+    display: none;
+  }
+  .slide,
+  .body {
+    transition: none;
+  }
+  .slide {
+    transform: none;
+  }
+}

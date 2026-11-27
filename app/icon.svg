@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { stroke: #0f172a; fill: #0f172a; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #e2e8f0; fill: #e2e8f0; } }
+  </style>
+  <!-- Ictus: a ring around the point of strike. -->
+  <circle class="ink" cx="16" cy="16" r="12" fill="none" stroke-width="2.5" style="fill:none" />
+  <circle class="ink" cx="16" cy="16" r="4" stroke="none" />
+</svg>

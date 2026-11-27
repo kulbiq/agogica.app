@@ -39,13 +39,30 @@
   --radius-button: 0px;
   --radius-input: 2px;
   --radius-chip: 3px;
+
+  /* Fluid type and spacing: one value from phone to desktop, no per-breakpoint steps. */
+  --text-h1: clamp(30px, 6vw + 8px, 48px);
+  --text-h2: clamp(30px, 1.6vw + 23px, 44px);
+  --text-h3: clamp(22px, 0.9vw + 18px, 30px);
+  --space-section: clamp(64px, 8vw, 112px);
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 65px; /* the site header: 64px bar + its 1px rule */
+
+  /* Per-theme switches for what a token can't recolour: one-colour brand marks (dark on
+     transparency, inverted on the dark theme), and which of a picture's two theme variants
+     shows (ProductShot). Third-party DAW logos keep their own colours: the accent rule is ours. */
+  --mark-filter: none;
+  --show-light: block;
+  --show-dark: none;
 }
 
-/* Dark theme – auto-applied when the OS/browser prefers dark.
+/* Dark theme: the OS/browser preference, unless the visitor chose light in the header
+   (ThemeToggle sets data-theme on <html>), or the visitor's own choice of dark.
    The slate inverts: deep-slate paper, light-slate ink. The warm accent is
    unchanged (it only ever appears on the live pulse). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --paper: #0b1120; /* deep slate – surface / canvas         */
     --ink: #e2e8f0; /* light slate – type / primary           */
     --ink-light: #cbd5e1; /* body copy                              */
@@ -58,7 +75,31 @@
     --line-input: rgba(226, 232, 240, 0.2);
 
     --ink-rgb: 226, 232, 240; /* light strokes on dark canvas */
+    --mark-filter: invert(1);
+    --show-light: none;
+    --show-dark: block;
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b1120; /* deep slate – surface / canvas         */
+  --ink: #e2e8f0; /* light slate – type / primary           */
+  --ink-light: #cbd5e1; /* body copy                              */
+  --ink-lighter: #94a3b8; /* labels / meta                          */
+  --ink-faint: #64748b; /* secondary tags                         */
+  --surface: #111827; /* card / input surface                   */
+
+  --line: rgba(226, 232, 240, 0.12);
+  --line-strong: rgba(226, 232, 240, 0.24);
+  --line-input: rgba(226, 232, 240, 0.2);
+
+  --ink-rgb: 226, 232, 240; /* light strokes on dark canvas */
+  --mark-filter: invert(1);
+  --show-light: none;
+  --show-dark: block;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 * {
@@ -78,7 +119,9 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+}
+html {
+  overflow-x: hidden; /* on html only: an overflow on body would make it the scroll container and break the sticky consent banner */
 }
 
 body {
@@ -98,5 +141,48 @@ body {
   50% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* ---- Motion: one vocabulary for every page ----
+   .enter / .enter-right: the first screen's parts arriving on load.
+   .reveal / .reveal-left / .reveal-right: a part rising or sliding in from its side as it
+   scrolls into view (RevealObserver adds .is-in; --reveal-delay staggers neighbours).
+   Reduced motion: nothing travels and nothing waits hidden. */
+@keyframes ag-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes ag-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: ag-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .enter-right {
+    animation: ag-from-right 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+  }
+  .reveal-ready :is(.reveal, .reveal-left, .reveal-right) {
+    transition:
+      opacity 0.8s ease var(--reveal-delay, 0s),
+      transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s);
+  }
+  .reveal-ready :is(.reveal, .reveal-left, .reveal-right):not(.is-in) {
+    opacity: 0;
+  }
+  .reveal-ready .reveal:not(.is-in) {
+    transform: translateY(28px);
+  }
+  .reveal-ready .reveal-left:not(.is-in) {
+    transform: translateX(-72px);
+  }
+  .reveal-ready .reveal-right:not(.is-in) {
+    transform: translateX(72px);
   }
 }

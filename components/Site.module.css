@@ -1,0 +1,452 @@
+/* ============================================================
+   Shared site styles – header, footer, sections, buttons, chips
+   and screenshot frame. Used by home + product pages.
+   ============================================================ */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Short pages (404, a product page with no release) keep the footer at the bottom. */
+.page > main {
+  flex: 1;
+  overflow-x: clip; /* parts sliding in (.reveal-left/-right) never widen the page; clip keeps sticky working */
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---- Header: a plain nav bar ---- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* Glass: the page shows through, blurred, as it scrolls under the bar. */
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+/* No backdrop blur (older browsers): a solid bar keeps the links readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header {
+    background: var(--paper);
+  }
+}
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 64px;
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav {
+  display: flex;
+  gap: 28px;
+  flex: 1;
+}
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink-lighter);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.navLink:hover,
+.navLink[aria-current="page"] {
+  color: var(--ink);
+}
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-lighter);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.iconButton:hover {
+  color: var(--ink);
+}
+.btnSmall {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+.btnSmall:hover {
+  background: var(--ink-light);
+  border-color: var(--ink-light);
+}
+
+/* ---- Sections & type ---- */
+.section {
+  padding: var(--space-section) 0;
+}
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  margin-bottom: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.kind {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-lighter);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: ag-blink 2.4s ease-in-out infinite;
+}
+.status[data-status="soon"] {
+  border-color: var(--line);
+  color: var(--ink-lighter);
+}
+.status[data-status="soon"]::before {
+  background: none;
+  border: 1px solid currentColor;
+  animation: none;
+}
+
+.h1,
+.h2,
+.h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0;
+  text-wrap: balance;
+}
+.h1 {
+  font-size: var(--text-h1);
+}
+.h2 {
+  font-size: var(--text-h2);
+}
+.h3 {
+  font-size: var(--text-h3);
+  line-height: 1.15;
+}
+
+/* Product label row: NAME · KIND and the status chip. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+.meta strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.lead {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ink-light);
+  margin: 0;
+}
+
+.body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-light);
+  margin: 0;
+}
+
+/* Marks a stand-in shown only in development (mock release). */
+.mock {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---- Buttons ---- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radius-button);
+  padding: 18px 30px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+.btn:hover {
+  background: var(--ink-light);
+  border-color: var(--ink-light);
+}
+.btnGhost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btnGhost:hover {
+  border-color: var(--ink);
+}
+/* "Not yet" state: a quiet dashed outline instead of a greyed-out slab. */
+.btn[aria-disabled="true"] {
+  background: transparent;
+  color: var(--ink-lighter);
+  border: 1px dashed var(--line-strong);
+  cursor: default;
+}
+
+/* ---- Screenshot frame ---- */
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background:
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 48px),
+    var(--surface);
+}
+.shot img {
+  object-fit: cover;
+}
+/* Both theme variants are in the page; the theme's tokens show one (lazy: the other never loads). */
+.shotLight {
+  display: var(--show-light);
+}
+.shotDark {
+  display: var(--show-dark);
+}
+.shotLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+/* ---- Footer ---- */
+.footer {
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.footerGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  padding-top: 56px;
+  padding-bottom: 48px;
+}
+.footerTagline {
+  margin: 12px 0 0;
+  max-width: 280px;
+  color: var(--ink-lighter);
+  line-height: 1.6;
+}
+.footerCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.footerCol h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+.footerBottom {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 20px;
+  padding-bottom: 28px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-lighter);
+}
+.footer a {
+  color: var(--ink-lighter);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer a:hover {
+  color: var(--ink);
+}
+.footer .wordmark {
+  color: var(--ink);
+}
+
+/* ---- Responsive ---- */
+/* Tablets and phones: the bar keeps wordmark and actions; the links move to a second row. */
+@media (max-width: 880px) {
+  .headerInner {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0 16px;
+    padding-top: 14px;
+  }
+  .wordmark {
+    flex: 1;
+  }
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 22px;
+    padding: 12px 0;
+    overflow-x: auto;
+  }
+  .navLabel {
+    display: none;
+  }
+}
+/* Phones: the nav action leaves the bar (each product page has its own download button). */
+@media (max-width: 560px) {
+  .headerActions > .btnSmall {
+    display: none;
+  }
+  .footerGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footerGrid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .lead {
+    font-size: 17px;
+  }
+  .btn,
+  .btnGhost {
+    padding: 16px 22px;
+  }
+}
+
+/* A picture that opens full size (ZoomLayer). */
+.shot[data-zoom] {
+  cursor: zoom-in;
+}
+.shot[data-zoom] img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shot[data-zoom]:hover img {
+  transform: scale(1.015);
+}
+.shot[data-zoom]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import PrivacyScreen from "@/components/PrivacyScreen";
-import { detectLocale, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = detectLocale((await headers()).get("accept-language"));
+  const locale = await getLocale();
   return { title: getDictionary(locale).privacy.metaTitle };
 }
 
 export default async function PrivacyPage() {
-  const locale = detectLocale((await headers()).get("accept-language"));
+  const locale = await getLocale();
   return <PrivacyScreen dict={getDictionary(locale)} />;
 }

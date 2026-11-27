@@ -40,8 +40,11 @@ const breath = (t: number, p: number) => {
   return (1 - Math.cos(ph * Math.PI * 2)) / 2;
 };
 
+/** Signal Amber as a last resort when the token can't be read (the canvas can't use CSS vars). */
+const ACCENT_FALLBACK = "#C2772E";
+
 function hexToRgb(hex: string): string {
-  const h = (hex || "#C2772E").replace("#", "");
+  const h = (hex || ACCENT_FALLBACK).replace("#", "");
   const f = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
   const n = parseInt(f, 16);
   return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
@@ -63,7 +66,8 @@ export function startStandbyScene(
   const cfg: Required<StandbyConfig> = {
     animation: config.animation ?? "Ictus Rings",
     accent: config.accent ?? false,
-    accentColor: config.accentColor ?? "#C2772E",
+    // The accent comes from the --signal-amber token unless a scene config overrides it.
+    accentColor: config.accentColor ?? (getComputedStyle(canvas).getPropertyValue("--signal-amber").trim() || ACCENT_FALLBACK),
   };
 
   const ctx = canvas.getContext("2d");
@@ -71,7 +75,7 @@ export function startStandbyScene(
   if (!ctx || !panel) return () => {};
 
   // Canvas ink follows the theme: read the `--ink-rgb` triplet from CSS and
-  // refresh it whenever the OS/browser colour scheme flips.
+  // refresh it whenever the OS/browser colour scheme flips or the header's toggle picks one.
   const readInk = () =>
     getComputedStyle(canvas).getPropertyValue("--ink-rgb").trim() || INK_FALLBACK;
   let INK = readInk();
@@ -80,6 +84,7 @@ export function startStandbyScene(
     INK = readInk();
   };
   themeMql.addEventListener("change", onTheme);
+  window.addEventListener("ag-theme", onTheme);
 
   const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, active: false };
   let W = 0;
@@ -133,6 +138,7 @@ export function startStandbyScene(
     content.style.opacity = "1";
     content.style.transform = "none";
     right.style.flexBasis = isWide ? "50%" : ""; // "" → let CSS control on mobile
+    right.dataset.introDone = "";
   };
   const onWidthChange = (e: MediaQueryListEvent) => applyMode(e.matches);
   wideMql.addEventListener("change", onWidthChange);
@@ -148,6 +154,8 @@ export function startStandbyScene(
 
     const s = Math.min(1, Math.max(0, (t - 1.15) / 1.45));
     right.style.flexBasis = `${(100 - 50 * easeInOut(s)).toFixed(2)}%`;
+    // Signals CSS (e.g. the top-row controls) that the reveal has finished.
+    if (s === 1) right.dataset.introDone = "";
   }
 
   // ---- Concepts ----
@@ -403,6 +411,7 @@ export function startStandbyScene(
     cancelAnimationFrame(raf);
     ro.disconnect();
     themeMql.removeEventListener("change", onTheme);
+    window.removeEventListener("ag-theme", onTheme);
     wideMql.removeEventListener("change", onWidthChange);
     panel.removeEventListener("mousemove", onMove);
     panel.removeEventListener("mouseleave", onLeave);

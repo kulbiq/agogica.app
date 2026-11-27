@@ -1,0 +1,51 @@
+# Getting started
+
+Agogica Composer places every instrument of your piece in a virtual space, right inside your DAW.
+You hear the ensemble from the listener's position with direction and distance.
+
+## What you need
+
+- A Mac with Apple silicon, macOS 13 or later.
+- A DAW that loads VST3 or Audio Unit plugins - Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro and others.
+
+## Install and update
+
+Each release is a zip file per platform, downloaded from the [Composer page](/composer).
+There is no installer.
+
+- **macOS**: Open the macOS zip, which contains `Composer.vst3` and `Composer.component`.
+Copy `Composer.vst3` to `~/Library/Audio/Plug-Ins/VST3` and `Composer.component` to `~/Library/Audio/Plug-Ins/Components`.
+- **Windows**: Open the Windows zip, which contains `Composer.vst3`.
+Copy it to `%LOCALAPPDATA%\Programs\Common\VST3` (no administrator rights needed).
+
+To update, replace the existing files with the newer ones.
+Quit your DAW completely and start it again so it loads the updated plugin (Dorico keeps the old plugin loaded until its audio engine quits).
+
+## First steps
+
+1. Insert Composer as an effect on every instrument track: each instance is one player.
+2. Open any instance.
+Every Composer window shows the whole ensemble, and you can move any player from any window.
+Moving a player writes that player's own track's parameters, so automation lands on the right track.
+3. Drag the players where they should stand, then play.
+
+![The Composer editor shows the ensemble on the map in Grid view.](shot:editor)
+
+Official releases ask once whether you want to share anonymous usage data, and nothing is sent unless you choose yes.
+You can change this at any time with the **Share usage data** switch in **Settings**.
+
+## Sample project
+
+Try Composer with a sample project featuring Gustav Holst, The Planets, Op. 32, I. Mars, the Bringer of War.
+It is a full orchestra in 64 tracks, each with Composer already inserted.
+It is a MuseScore Studio 4 file (.mscz) using MuseScore's built-in sounds.
+Because it is a heavy project, you need a computer with some headroom.
+The score transcription is by OpenScore, released as CC0 (public domain).
+
+[Download the sample project (.mscz, 1.7 MB)](/samples/holst-the-planets-mars.mscz)
+
+1. Open it in MuseScore Studio.
+2. Open the Composer window on any track (in the mixer, the track's Fx insert).
+3. Press play and move players.
+
+Next: [The stage](/composer/docs/the-stage).

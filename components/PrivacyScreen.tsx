@@ -54,7 +54,7 @@ export default function PrivacyScreen({ dict }: { dict: Dictionary }) {
           <span>{footer.copyright}</span>
           <a
             className={styles.credit}
-            href="https://diveinai.com"
+            href="https://michalkulbacki.com"
             target="_blank"
             rel="noopener"
           >

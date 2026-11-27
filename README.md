@@ -1,8 +1,7 @@
-# Agogica – App
+# Agogica Platform
 
-The web app for **Agogica**, a high-fidelity synchronization platform for ensemble
-music performance. This repo currently hosts the **Standby / waitlist landing
-page** and a localized **Privacy & Cookie Policy**.
+The public website for **Agogica**: the landing page, product pages for **Agogica** (the ensemble app) and **Agogica Composer** (the DAW plugin), the product docs and the privacy statement.
+The site is stateless: no database, no sign-in, no user data.
 
 > Agogica is a cross-platform, real-time network for synchronizing time and
 > *agogics* in ensemble music – connecting musicians' own devices (BYOD) into one
@@ -15,179 +14,90 @@ page** and a localized **Privacy & Cookie Policy**.
 - **Next.js (App Router)** · **React 19** · **TypeScript** (strict)
 - **CSS Modules** + CSS custom-property design tokens (`app/globals.css`)
 - **`next/font`** for typography (Space Grotesk · Hanken Grotesk · JetBrains Mono)
-- **Google Sheets** (`googleapis`, OAuth user account) to store signups
-- **SMTP email** (`nodemailer`) for the operator notice + user confirmation
-- Auto **light/dark theme** (`prefers-color-scheme`) and **i18n** (EN/PL, detected
-  from `Accept-Language`)
+- Auto **light/dark theme** (`prefers-color-scheme`) and **i18n** (EN/PL: an EN|PL
+  switch, else detected from `Accept-Language`)
+- Hosted on **Vercel** (`main` → agogica.app, `staging` → staging.agogica.app)
 
 ## Getting started
 
 ```bash
-npm install
-cp .env.example .env.local   # then fill in the values (see below)
-npm run dev                  # http://localhost:3000
+bun install
+bun run dev      # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`,
-`npm run auth:google` (mint the Google Sheets OAuth refresh token – see below).
+Other scripts: `bun run build`, `bun run start`, `bun run lint`, `bun run test` (unit tests), `bun run e2e`.
+`bun run e2e` needs only a running site (`bun run dev`) and Google Chrome.
+GitHub Actions (`.github/workflows/check.yml`) runs lint, the unit tests and the build on every push and pull request.
 
 > Project conventions, the design system (colors, type, motion), and per-feature
 > notes live in [CLAUDE.md](CLAUDE.md).
 
 ## Environment variables
 
-All configuration is via env vars – see [`.env.example`](.env.example) for the
-full annotated list. Local secrets go in `.env.local` (gitignored).
+All of them are optional.
+See [`.env.example`](.env.example) for the annotated list.
+Local values go in `.env.local` (gitignored).
+`NEXT_PUBLIC_*` values are baked in at build time - redeploy after changing them.
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | recommended | Absolute base URL used in emails |
-| `GOOGLE_OAUTH_CLIENT_ID` | for waitlist | OAuth client ID (your account) |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | for waitlist | OAuth client secret |
-| `GOOGLE_OAUTH_REFRESH_TOKEN` | for waitlist | Refresh token (spreadsheets scope) |
-| `GOOGLE_SHEETS_SPREADSHEET_ID` | for waitlist | Target spreadsheet ID |
-| `GOOGLE_SHEETS_ENROLLED_TAB` | optional | Active-signups tab (default `Enrolled`) |
-| `GOOGLE_SHEETS_RESIGNED_TAB` | optional | Unsubscribed tab (default `Resigned`) |
-| `UNSUBSCRIBE_SECRET` | for waitlist | Random string; signs unsubscribe links |
-| `SMTP_HOST` / `SMTP_PORT` | for emails | SMTP server host + port |
-| `SMTP_USER` / `SMTP_PASS` | for emails | SMTP auth (e.g. Gmail app password) |
-| `SMTP_SECURE` | optional | `true` for 465, `false` for 587 (derived if unset) |
-| `MAIL_FROM` | optional | From header (default = `SMTP_USER`) |
-| `NOTIFY_EMAIL_TO` | optional | Operator notification recipient (default = `SMTP_USER`) |
-| `NEXT_PUBLIC_GA_ID` | optional | GA4 Measurement ID (analytics) |
-| `NEXT_PUBLIC_CONSENT_DEBUG` | optional | `true` force-shows the cookie banner |
+| Variable | Purpose |
+| --- | --- |
+| `GITHUB_TOKEN` | Raises GitHub's API rate limit for the release lookup (see [Releases](#releases)) |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | PostHog EU project token: errors, analytics, replay (off when blank) |
+| `POSTHOG_HOST` | PostHog host for server events (default `https://eu.i.posthog.com`) |
+| `NEXT_PUBLIC_CONSENT_DEBUG` | `true` force-shows the cookie banner |
 
 ---
 
-## Google Sheets setup (OAuth – your user account)
+## Products & releases
 
-The waitlist (`/api/waitlist`) stores signups in a Google Sheet using **OAuth2
-credentials for your own user account** (not a service account). You authorize
-once to mint a long-lived **refresh token**; the server exchanges it for access
-tokens at runtime. Because the sheet is owned by your account, there's nothing to
-share.
+- `lib/products.ts` is the only product registry: `PRODUCTS` holds each slug's status (`available | beta | soon`) and its GitHub `owner/repo`; `PRODUCT_ASSETS` holds the page assets (screenshot, DAW list).
+- Names and marketing copy live in `lib/i18n.ts` under `products.<slug>`.
+- To add a product: an entry in `PRODUCTS` and `PRODUCT_ASSETS`, its copy in both languages, and a two-line route like `app/composer/page.tsx`.
 
-### 1. Create an OAuth client (Desktop app)
+**Screenshots:** drop images into `public/products/<slug>/` and set `screenshot` in `lib/products.ts` (16:10 works best).
+Until then a "screenshots coming soon" frame shows.
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/), create (or
-   select) a project, and **APIs & Services → Library → enable Google Sheets API**.
-2. **APIs & Services → OAuth consent screen** → configure it (Internal if you have
-   Workspace, otherwise External + add your own account under **Test users**).
-3. **APIs & Services → Credentials → Create credentials → OAuth client ID** →
-   choose **Desktop app**. This is the right type for a backend/CLI token flow –
-   it permits the loopback redirect the auth script uses (no redirect URI to
-   register). Copy the **Client ID** and **Client secret**.
+## Releases
 
-### 2. Mint a refresh token – `npm run auth:google`
+Downloads come from **GitHub Releases**.
+Each product repo builds and publishes its own installers; this site only links to them.
+`getLatestRelease(slug)` in `lib/releases.ts` reads `https://api.github.com/repos/<repo>/releases/latest` and shows the version, the date and one download per platform on the product page.
 
-Put the client ID/secret in `.env.local` (or let the script prompt for them), then:
+- **Asset naming rule** (the contract with the product repos): an asset belongs to a platform when its file name contains `macos`, `windows` or `linux` (case-insensitive).
+  When several match, an installer (`.pkg`, `.dmg`, `.exe`, `.msi`) wins.
+- **Prereleases and drafts are hidden**: GitHub's "latest" skips them, so test builds can be published as prereleases without reaching the site.
+  A public beta is a normal release.
+- **No release yet**: a private repo or a repo without a release answers 404, and the product page shows "The first release is on its way".
+- **Cache**: responses are cached for 5 minutes, so a new release shows up on the site within that time.
+- **`GITHUB_TOKEN`** is optional and only raises the rate limit.
 
-```bash
-npm run auth:google
-```
+## Docs
 
-The script prints a link – open it, authorize as your account, and it captures
-the redirect on `http://localhost:53682`, then writes
-`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and
-`GOOGLE_OAUTH_REFRESH_TOKEN` back to `.env.local`. That's it.
-
-> The refresh token is long-lived but can be revoked – just re-run the script if
-> sheet writes start failing with auth errors. (Apps left in "Testing" consent
-> status may expire refresh tokens after 7 days – publish the consent screen to
-> avoid this.)
-
-### 3. Point at the spreadsheet
-
-Create a spreadsheet in your account. Its **ID** is the long token in the URL
-between `/d/` and `/edit` → `GOOGLE_SHEETS_SPREADSHEET_ID`.
-
-The spreadsheet uses two tabs:
-- **Enrolled** – active signups; new rows are appended here. Rename your existing
-  data tab to `Enrolled` (or set `GOOGLE_SHEETS_ENROLLED_TAB`).
-- **Resigned** – people who unsubscribed; rows are *moved* here (not deleted),
-  with an extra `resignedAt` column. Created automatically on first unsubscribe.
-
-Rows are appended as
-`[timestamp, email, displayedLocale, browserLanguage, userAgent]`.
-`displayedLocale` is the UI language
-shown (`en`/`pl`); `browserLanguage` is the user's raw preferred browser tag (e.g.
-`de-DE`) even when the page fell back to English. Optionally add a header row.
-
-## Email setup (SMTP)
-
-Emails are sent over **standard SMTP** (Nodemailer). Any SMTP provider works.
-
-For **Gmail / Google Workspace**: enable **2-Step Verification**, create an
-**App password** (Google Account → Security → App passwords), and use:
-
-```bash
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=you@yourdomain.com
-SMTP_PASS=your-16-char-app-password
-MAIL_FROM=Agogica <you@yourdomain.com>   # optional, defaults to SMTP_USER
-NOTIFY_EMAIL_TO=you@yourdomain.com        # optional, defaults to SMTP_USER
-```
-
-For better deliverability of bulk campaigns later, consider a transactional
-provider (e.g. Brevo, Resend, Postmark) – just point the `SMTP_*` vars at it.
-
-### What happens on signup
-
-`POST /api/waitlist` (server-side, validated):
-
-1. **Appends** the entry to the Google Sheet (critical – failure returns `500`).
-2. **Notifies the operator** (`NOTIFY_EMAIL_TO`) – plain-text, best-effort.
-3. **Emails the user** a styled **HTML confirmation** (`lib/emailTemplates.ts`),
-   localized and matching the site's design – best-effort.
-
-Emails are best-effort: a mail failure never loses the signup (it's logged and
-the response reports `notified` / `welcomed` flags).
-
-### Unsubscribe
-
-The confirmation email includes an **Unsubscribe** link (HMAC-signed with
-`UNSUBSCRIBE_SECRET`, so it can't be forged). It opens `/unsubscribe`, which shows
-a confirm button (a POST – so email scanners can't auto-unsubscribe). Confirming
-**moves** the person's row from the `Enrolled` tab to `Resigned` (data preserved,
-not deleted). It's idempotent – re-clicking after removal is a no-op.
-
-## Collecting & emailing the list later
-
-The Sheet is the source of truth for signups. When you want to send a batch
-("newsletter") email to everyone, the recommended path is to **export the Sheet's
-email column into a dedicated email provider** (Brevo, Mailchimp, MailerLite,
-Resend Audiences – all have free tiers) and send the campaign from there. Those
-tools handle list segmentation/groups, unsubscribe links, GDPR consent, and
-deliverability – things raw SMTP and Google Groups don't.
-
-Google Groups (a Workspace mailing list you'd manage via the Directory API) is an
-option, but Groups are built for collaboration, not marketing – bulk newsletters
-sent that way have poor deliverability and no unsubscribe/analytics. If you still
-want it, the OAuth client above can be re-authorized with the
-`admin.directory.group` scope to add members programmatically.
-
----
+User docs are Markdown in [`content/docs/`](content/docs/) - one folder per product, one file per page and language (`01-getting-started.en.md`, `01-getting-started.pl.md`), rendered at `/<product>/docs`.
+Edit or add a file; the page list, order and titles follow from the files.
 
 ## Analytics & cookie consent
 
-- **Google Analytics (GA4)** (`components/Analytics.tsx`) uses **Consent Mode v2
-  (Advanced)**, gated on `NEXT_PUBLIC_GA_ID`: consent defaults are set to denied
-  before `gtag.js` loads, the tag sends cookieless pings while denied, and
-  analytics cookies are written only after the user accepts (EEA-compliant). The
-  banner flips consent via `lib/consent.ts`.
-- The **cookie consent banner** (`components/CookieConsent.tsx`) drives consent.
-  Preview it any time with `NEXT_PUBLIC_CONSENT_DEBUG=true`.
+- **PostHog (EU Cloud)**: error tracking (browser and server), web analytics and session replay.
+  Off unless `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is set.
+  Cookieless until the banner's Accept (in-memory persistence: errors and anonymous page views only).
+  Accept turns on cookies and session replay (inputs masked).
+  Browser traffic goes through `/ingest` on our domain.
+- The **cookie consent banner** (`components/CookieConsent.tsx`) drives consent; the choice is kept in `localStorage`.
+  In development without a PostHog token it works as a mock (it logs the choice); "Cookie settings" in the footer asks again.
+- The only cookie the site sets is `ag-locale` (the EN/PL choice).
 
 See [CLAUDE.md](CLAUDE.md) for the full design system and feature details.
 
 ## Project structure
 
 ```
-app/            routes (/, /privacy, /unsubscribe, /api/waitlist, /api/unsubscribe)
-components/     StandbyScreen, PrivacyScreen, UnsubscribeScreen, Analytics, CookieConsent
-lib/            i18n, google (Sheets/OAuth), mailer (SMTP), emailTemplates, unsubscribe, consent, site
-scripts/        google-auth.mjs – mints the Sheets OAuth refresh token
+app/            routes: /, /composer, /agogica, /composer/docs, /privacy
+components/     HomeHero, ProductShowcase, ProductPage, SiteHeader/Footer, ProductShot,
+                LanguageSwitch, DocsScreen, PrivacyScreen, CookieConsent
+lib/            i18n, locale, products, releases, productPage, docs, analytics, telemetry, site
+content/docs/   product docs (Markdown, per language)
+scripts/        product image generators (composer-shot, agogica-shot)
+tests/          unit/ (bun run test) and e2e/ journeys (bun run e2e)
 standby-landing-page-redesign/   original Claude Design handoff (reference only)
 ```

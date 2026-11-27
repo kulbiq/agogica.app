@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { Space_Grotesk, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
-import { detectLocale, getDictionary } from "@/lib/i18n";
-import Analytics from "@/components/Analytics";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import CookieConsent from "@/components/CookieConsent";
+import ZoomLayer from "@/components/ZoomLayer";
+import RevealObserver from "@/components/RevealObserver";
+import { HEAD_SCRIPT } from "@/lib/headScript";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -29,28 +31,31 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Agogica – System Standby",
-  description:
-    "Agogica: a high-fidelity synchronization platform that bridges mathematical precision with human artistic expression. Join the standby roster.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "Agogica", description: getDictionary(await getLocale()).metaDescription };
+}
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const locale = detectLocale((await headers()).get("accept-language"));
+  const locale = await getLocale();
   const dict = getDictionary(locale);
   return (
     <html
       lang={locale}
       className={`${spaceGrotesk.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning // data-theme and reveal-ready are set before React loads (HEAD_SCRIPT)
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
       <body>
-        <Analytics />
         {children}
         <CookieConsent dict={dict.consent} />
+        <ZoomLayer closeLabel={dict.productPage.close} />
+        <RevealObserver />
         <VercelAnalytics />
         <SpeedInsights />
       </body>

@@ -1,0 +1,236 @@
+/* ============================================================
+   Home hero – split shell from the Standby design (values 1:1).
+   ============================================================ */
+
+.shell {
+  /* The first screen below the site header. */
+  height: calc(100svh - var(--header-h));
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- Left canvas panel ---- */
+.left {
+  position: relative;
+  flex: 1 1 auto;
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tag {
+  position: absolute;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.tagBottom {
+  left: 48px;
+  bottom: 44px;
+}
+.tagTop {
+  left: 48px;
+  top: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+/* ---- Right content panel ---- */
+.right {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: 72px 96px;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.content {
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+  opacity: 0; /* faded up by the intro on desktop */
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  margin-bottom: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-chip);
+}
+.chipLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The live pulse dot. Defaults to ink; on the canvas tag it's forced ink too. */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: ag-blink 2.4s ease-in-out infinite;
+}
+.dot[data-ink] {
+  background: var(--ink);
+}
+
+.h1 {
+  font-family: var(--font-display);
+  /* 64px by design; on narrower desktops it follows the column (half the window less its
+     padding) so each line of the headline stays on one line. Window units, not the column's own
+     width: that one moves during the intro. */
+  font-size: clamp(34px, (50vw - 192px) * 0.135, 64px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 24px;
+}
+
+.lead {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ink-light);
+  max-width: 450px;
+  margin: 0 0 46px;
+  text-align: justify;
+  text-justify: inter-word;
+  text-indent: 1.5em;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 880px) {
+  .shell {
+    height: auto;
+    min-height: calc(100svh - var(--header-h));
+    overflow: visible;
+    position: relative;
+  }
+  .main {
+    flex-direction: column;
+    overflow: visible;
+    position: static;
+  }
+  .left {
+    position: absolute;
+    top: -7vw;
+    right: 0;
+    width: 84vw;
+    height: 84vw;
+    max-width: 470px;
+    max-height: 470px;
+    flex: none;
+    border: none;
+    z-index: 0;
+    opacity: 0;
+    animation: ag-left-in 0.7s ease 0.05s forwards;
+    pointer-events: none;
+    cursor: default;
+  }
+  .right {
+    flex: 1 1 auto;
+    flex-basis: auto;
+    padding: 48px 28px 64px;
+    justify-content: flex-start;
+    overflow: visible;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+  }
+  .content {
+    opacity: 0;
+    animation: ag-content-in 0.7s ease 0.05s forwards;
+    position: relative;
+    z-index: 1;
+  }
+  .h1 {
+    font-size: 48px;
+  }
+  .lead {
+    font-size: 17px;
+    margin-bottom: 36px;
+  }
+  .tag {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .h1 {
+    font-size: 38px;
+  }
+  /* Justified text leaves rivers of space on narrow columns. */
+  .lead {
+    text-align: left;
+  }
+}
+
+/* Mobile page-load fade-in for the copy block (desktop uses the JS intro). */
+@keyframes ag-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ag-left-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+    opacity: 1;
+  }
+}
+/* Backdrop fade is mobile-only, so its reduced-motion fallback must be too. */
+@media (max-width: 880px) and (prefers-reduced-motion: reduce) {
+  .left {
+    animation: none;
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,34 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.option {
+  padding: 6px 6px;
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.option:hover {
+  color: var(--ink);
+}
+.option[aria-pressed="true"] {
+  color: var(--ink);
+  cursor: default;
+}
+/* Hairline divider between the two codes. */
+.option + .option {
+  border-left: 1px solid var(--line-strong);
+  padding-left: 9px;
+}
+.option:first-child {
+  padding-left: 0; /* flush with the wordmark when the top row wraps */
+  padding-right: 9px;
+}

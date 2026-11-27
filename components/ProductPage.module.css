@@ -1,0 +1,191 @@
+.hero {
+  padding: clamp(48px, 7vw, 96px) 0 var(--space-section);
+  border-bottom: 1px solid var(--line);
+}
+/* Text and picture share the first screen. */
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+/* Beside the picture the headline has half the page: it follows that column, not the window. */
+@media (min-width: 881px) {
+  .heroGrid h1 {
+    font-size: clamp(34px, 3.1vw + 4px, 46px);
+  }
+}
+.description {
+  font-size: 18px;
+  margin: 20px 0 36px;
+}
+
+/* Under the hero buttons: other platforms, the version. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--ink-lighter);
+}
+.under a,
+.notes {
+  color: var(--ink-light);
+  text-underline-offset: 3px;
+}
+.commit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.commit code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.under a:hover,
+.notes:hover {
+  color: var(--ink);
+}
+
+/* Features: a grid of cards, each with its picture on top when there is one. */
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 40px;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  overflow: hidden;
+}
+.feature > :first-child:not(.featureText) {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.featureText {
+  padding: 24px 28px 28px;
+}
+.featureTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.daws {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 36px 0 24px;
+  padding: 0;
+}
+.daws li {
+  padding: 14px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+/* DAW icons in their makers' colours; one-colour marks invert on the dark theme. */
+.daws img.mark {
+  filter: var(--mark-filter);
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 5vw, 64px);
+}
+/* The "no release yet" line under the heading. */
+.specs h2 + p {
+  margin-top: 20px;
+}
+.list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--ink-light);
+}
+.version {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 28px 0 8px;
+}
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 24px 0 28px;
+  padding: 0;
+}
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 880px) {
+  .heroGrid,
+  .features,
+  .specs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .description {
+    font-size: 16px;
+  }
+  .daws li {
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+  .featureText {
+    padding: 20px;
+  }
+}
+
+/* An odd number of features: the first card takes the full width. */
+@media (min-width: 881px) {
+  .features > :first-child:nth-last-child(2n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The DAW section carries the plugin-rack drawing behind its content. */
+.dawSection {
+  position: relative;
+  overflow: clip;
+}
+.dawSection > :not(:first-child) {
+  position: relative;
+}
