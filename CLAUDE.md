@@ -260,10 +260,16 @@ settles; on mobile a CSS delay follows the copy's fade.
   - Browser: `instrumentation-client.ts` -> `lib/analytics.ts` (`initAnalytics`, `applyConsent`,
     `track`, `captureError`); exception autocapture on; `app/global-error.tsx` reports root
     crashes. Requests go through `/ingest` (rewrite in `next.config.mjs`) so ad blockers don't
-    drop error reports.
+    drop error reports. Surveys are off: the PostHog project is shared with other sites (the
+    "Agogica" dashboard filters this site by `$host`).
+  - **Click tracking:** one capturing listener (`clickEvent` in `lib/analytics.ts`) sends
+    `download_clicked` for any link to a release asset or a `/samples/` file (file, version,
+    platform), `outbound_clicked` for links off the site, and `cta_clicked` for anything marked
+    `data-track="<name>"`; `data-place` on an ancestor names the spot (hero, download, header...).
+    Mark a new important button with `data-track`; downloads need nothing. Dev logs them as `[analytics mock]`.
   - **Consent model: cookieless until Accept.** Before a choice and after Decline, persistence
-    is `memory` (no cookies/storage, fresh anonymous id per page load: errors + anonymous page
-    views only). Accept switches to `localStorage+cookie` and starts session replay (inputs
+    is `memory` (no cookies/storage, fresh anonymous id per page load: errors, anonymous page
+    views and clicks only). Accept switches to `localStorage+cookie` and starts session replay (inputs
     masked). The stored choice is applied when PostHog starts.
   - Server: `lib/telemetry.ts` (`serverError`, posthog-node, sent after the response via
     `after()`); `instrumentation.ts` `onRequestError` reports unhandled errors. Use `serverError`

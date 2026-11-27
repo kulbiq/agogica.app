@@ -277,7 +277,7 @@ const en: Dictionary = {
       {
         title: "General Information and Data Collection",
         items: [
-          "Without your consent, the Website collects only anonymous technical data that cannot identify you: error reports and page views, sent without cookies or any identifier stored on your device. With your consent (the cookie banner), cookies are also used, as described below.",
+          "Without your consent, the Website collects only anonymous technical data that cannot identify you: error reports, page views, and clicks on buttons and links (for example, download buttons), sent without cookies or any identifier stored on your device. With your consent (the cookie banner), cookies are also used, as described below.",
           "The Website has no accounts and does not collect email addresses.",
           `The data controller and the entity placing cookies on the Website User's terminal device and gaining access to them is the Website operator: ${OPERATOR_NAME} (contact address: ${CONTACT_EMAIL}).`,
         ],
@@ -483,7 +483,7 @@ const pl: Dictionary = {
       {
         title: "Informacje ogólne i gromadzenie danych",
         items: [
-          "Bez Twojej zgody Serwis zbiera wyłącznie anonimowe dane techniczne, które nie pozwalają Cię zidentyfikować: raporty błędów i odsłony stron, wysyłane bez plików cookies i bez zapisywania identyfikatora na Twoim urządzeniu. Po wyrażeniu zgody (baner cookies) używane są także pliki cookies, jak opisano poniżej.",
+          "Bez Twojej zgody Serwis zbiera wyłącznie anonimowe dane techniczne, które nie pozwalają Cię zidentyfikować: raporty błędów, odsłony stron oraz kliknięcia w przyciski i linki (na przykład przyciski pobierania), wysyłane bez plików cookies i bez zapisywania identyfikatora na Twoim urządzeniu. Po wyrażeniu zgody (baner cookies) używane są także pliki cookies, jak opisano poniżej.",
           "Serwis nie ma kont użytkowników i nie zbiera adresów e-mail.",
           `Administratorem danych i podmiotem zamieszczającym na urządzeniu końcowym Użytkownika Serwisu pliki cookies jest operator Serwisu: ${OPERATOR_NAME} (adres kontaktowy: ${CONTACT_EMAIL}).`,
         ],

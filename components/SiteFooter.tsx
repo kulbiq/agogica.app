@@ -8,7 +8,7 @@ import styles from "./Site.module.css";
 export default function SiteFooter({ dict }: { dict: Dictionary }) {
   const f = dict.footer;
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-place="footer">
       <div className={`${styles.container} ${styles.footerGrid}`}>
         <div>
           <Link href="/" className={styles.wordmark}>

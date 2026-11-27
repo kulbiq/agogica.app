@@ -18,7 +18,8 @@ export default function DownloadButtons({ release, platform, p }: { release: Rel
         </a>
       )}
       {missing && (
-        <span className={site.btn} aria-disabled="true">
+        // Clicks on a platform that isn't out yet: how many visitors wait for it.
+        <span className={site.btn} aria-disabled="true" data-track={`soon-${missing}`}>
           {PLATFORM_LABELS[missing]} · {p.platformSoon}
         </span>
       )}

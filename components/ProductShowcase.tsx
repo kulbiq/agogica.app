@@ -45,8 +45,8 @@ export default function ProductShowcase({
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
-                    <div className={site.actions}>
-                      <Link href={`/${slug}`} className={site.btn}>
+                    <div className={site.actions} data-place="home-products">
+                      <Link href={`/${slug}`} className={site.btn} data-track={`learn-more-${slug}`}>
                         {h.learnMore} <span aria-hidden="true">→</span>
                       </Link>
                     </div>
@@ -64,11 +64,11 @@ export default function ProductShowcase({
             <h2 className={site.h2}>{p.download}</h2>
             <p className={site.body}>{h.downloadBody}</p>
           </div>
-          <div className={styles.bandActions}>
+          <div className={styles.bandActions} data-place="home-download">
             {release ? (
               <DownloadButtons release={release} platform={platform} p={p} />
             ) : (
-              <Link href="/composer#download" className={site.btn}>
+              <Link href="/composer#download" className={site.btn} data-track="get-composer">
                 {p.download} <span aria-hidden="true">→</span>
               </Link>
             )}

@@ -47,11 +47,11 @@ export default function HomeHero({ dict }: { dict: Dictionary }) {
 
             <p className={styles.lead}>{h.lead}</p>
 
-            <div className={site.actions}>
-              <Link href="/composer" className={site.btn}>
+            <div className={site.actions} data-place="hero">
+              <Link href="/composer" className={site.btn} data-track="composer">
                 {h.ctaPrimary} <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/agogica" className={site.btnGhost}>
+              <Link href="/agogica" className={site.btnGhost} data-track="agogica">
                 {h.ctaSecondary}
               </Link>
             </div>

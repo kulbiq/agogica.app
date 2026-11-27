@@ -55,8 +55,14 @@ describe("download", () => {
     await page.goto(`${APP}/composer`);
     const section = page.locator("section#download");
     // Which one shows flips when the repo goes public.
-    if (await section.getByText(en.productPage.downloadFor.replace(" {platform}", "")).count()) expect(await page.locator('a[href="#download"]').count()).toBe(1);
-    else expect(await section.getByText(en.productPage.noRelease).count()).toBe(1);
+    if (await section.getByText(en.productPage.downloadFor.replace(" {platform}", "")).count()) {
+      expect(await page.locator('a[href="#download"]').count()).toBe(1);
+      // A click on a build is counted as a download, named by its file and where it was (dev logs it).
+      const logged = page.waitForEvent("console", (m) => m.text().startsWith("[analytics mock] download_clicked"));
+      await page.evaluate(() => addEventListener("click", (e) => e.preventDefault())); // stay on the page
+      await section.locator('a[href*="/releases/download/"]').first().click({ noWaitAfter: true });
+      expect(await (await logged).args()[1].jsonValue()).toMatchObject({ place: "download", version: expect.stringMatching(/^v/) });
+    } else expect(await section.getByText(en.productPage.noRelease).count()).toBe(1);
   });
 });
 

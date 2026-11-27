@@ -53,7 +53,7 @@ export default function ProductPage({
               <ProductMeta slug={slug} dict={dict} />
               <h1 className={site.h1}>{copy.tagline}</h1>
               <p className={`${site.body} ${styles.description}`}>{copy.description}</p>
-              <div className={site.actions}>
+              <div className={site.actions} data-place="hero">
                 {status === "soon" ? (
                   <span className={site.btn} aria-disabled="true">
                     {p.comingSoon}
@@ -62,11 +62,17 @@ export default function ProductPage({
                   <DownloadButtons release={release} platform={platform} p={p} />
                 )}
               </div>
-              <p className={styles.under}>
-                {hasDocs && <Link href={`/${slug}/docs`}>{dict.nav.docs}</Link>}
+              <p className={styles.under} data-place="hero">
+                {hasDocs && (
+                  <Link href={`/${slug}/docs`} data-track="docs">
+                    {dict.nav.docs}
+                  </Link>
+                )}
                 {release && (
                   <>
-                    <a href="#download">{p.otherPlatforms}</a>
+                    <a href="#download" data-track="other-platforms">
+                      {p.otherPlatforms}
+                    </a>
                     <span>
                       {p.versionLabel} {release.version}
                     </span>
@@ -129,7 +135,7 @@ export default function ProductPage({
           </section>
         )}
 
-        <section id="download" className={site.section}>
+        <section id="download" className={site.section} data-place="download">
           <div className={`${site.container} ${styles.specs}`}>
             <div className="reveal-left">
               <h2 className={site.h2}>{p.downloadHeading}</h2>

@@ -46,7 +46,7 @@ export default function DocsScreen({
             ))}
           </ol>
         </nav>
-        <article className={styles.article}>
+        <article className={styles.article} data-place="docs">
           <div className={site.chip}>{dict.docs.chip}</div>
           <h1 className={styles.h1}>{doc.title}</h1>
           <div className={styles.prose} dangerouslySetInnerHTML={{ __html: doc.html }} />

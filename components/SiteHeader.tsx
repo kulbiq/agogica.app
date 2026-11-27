@@ -33,14 +33,14 @@ export default function SiteHeader({
             {dict.nav.docs}
           </Link>
         </nav>
-        <div className={styles.headerActions}>
+        <div className={styles.headerActions} data-place="header">
           <a href={SITE_REPO_URL} className={styles.navLink} target="_blank" rel="noopener">
             <GithubMark />
             <span className={styles.navLabel}>{dict.nav.github}</span>
           </a>
           <ThemeToggle label={dict.nav.darkTheme} />
           <LanguageSwitch locale={locale} label={dict.nav.language} />
-          <Link href="/composer#download" className={styles.btnSmall}>
+          <Link href="/composer#download" className={styles.btnSmall} data-track="get-composer">
             {dict.nav.download}
           </Link>
         </div>

@@ -5,7 +5,7 @@ import posthog from "posthog-js";
  *
  * Privacy model (decided: "cookieless until consent"):
  * - before a choice, and after Decline: persistence is in memory only - no cookies, no
- *   storage, a fresh anonymous id per page load. Errors and anonymous page views are sent.
+ *   storage, a fresh anonymous id per page load. Errors, anonymous page views and clicks are sent.
  * - after Accept: normal persistence (returning visitors, funnels) and session replay.
  * The choice is kept in localStorage ("ag-consent"): saveConsent() here, asked by components/CookieConsent.tsx.
  *
@@ -66,6 +66,7 @@ export function reopenConsent() {
 }
 
 export function initAnalytics() {
+  if (CONSENT_ENABLED) document.addEventListener("click", trackClick, { capture: true });
   if (!POSTHOG_TOKEN) {
     if (process.env.NODE_ENV === "development") {
       console.error(
@@ -91,6 +92,36 @@ export function initAnalytics() {
   });
 }
 
+const DOWNLOAD = /\/releases\/download\/([^/]+)\/([^/?#]+)$|\/samples\/([^/?#]+)$/;
+
+/**
+ * Named events for the clicks that matter, so dashboards don't depend on autocapture's element
+ * chains: every file download (a release asset or a sample, wherever its link is), every link off
+ * the site, and anything marked `data-track="<name>"`. `data-place` on an ancestor says where on
+ * the page the click was (hero, download, home).
+ */
+function clickEvent(el: Element, origin: string): { event: string; props: Record<string, string> } | null {
+  const target = el.closest("a[href], [data-track]");
+  if (!target) return null;
+  const href = target.getAttribute("href") ?? "";
+  const place = target.closest("[data-place]")?.getAttribute("data-place") ?? "";
+  const file = href.match(DOWNLOAD);
+  if (file) {
+    const name = file[2] ?? file[3];
+    const platform = name.match(/macos|windows|linux/i)?.[0].toLowerCase() ?? "";
+    return { event: "download_clicked", props: { file: name, version: file[1] ?? "", platform, place } };
+  }
+  const cta = target.getAttribute("data-track");
+  if (cta) return { event: "cta_clicked", props: { cta, href, place } };
+  if (/^https?:/.test(href) && new URL(href).origin !== origin) return { event: "outbound_clicked", props: { href, place } };
+  return null;
+}
+
+function trackClick(e: MouseEvent) {
+  const hit = e.target instanceof Element && clickEvent(e.target, location.origin);
+  if (hit) track(hit.event, hit.props);
+}
+
 /** Switches persistence and session replay on or off (the mock logs what would happen). */
 function applyConsent(granted: boolean) {
   if (CONSENT_MOCK) {
@@ -105,6 +136,7 @@ function applyConsent(granted: boolean) {
 
 /** A funnel step. Never put personal data (emails, names) in `props`. */
 export function track(event: string, props?: Record<string, string | number | boolean>) {
+  if (CONSENT_MOCK) console.info(`[analytics mock] ${event}`, props);
   if (POSTHOG_TOKEN && posthog.__loaded) posthog.capture(event, props);
 }
 
