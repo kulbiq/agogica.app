@@ -5,8 +5,8 @@ Słyszysz zespół z pozycji słuchacza, z zachowaniem kierunku i odległości.
 
 ## Czego potrzebujesz
 
-- Maca z procesorem Apple silicon i systemem macOS 13 lub nowszym.
-- DAW wczytującego wtyczki VST3 lub Audio Unit: Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro i inne.
+- Windows 10 lub 11 (64-bit) i darmowa wtyczka Agogica Composer w pierwszej wersji beta VST3 (wersja na macOS Apple silicon z VST3 i Audio Unit pojawi się wkrótce).
+- DAW obsługujący wtyczki VST3 w systemie Windows lub VST3 i Audio Unit na macOS: Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro (tylko macOS, Audio Unit) i inne.
 
 ## Instalacja i aktualizacja
 

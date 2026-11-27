@@ -210,10 +210,13 @@ settles; on mobile a CSS delay follows the copy's fade.
   installer (.pkg, .dmg, .exe, .msi) wins, and checksums/signatures beside it (`.sha256`, `.sig`, ...) are
   skipped. A new release reaches the site within 5 minutes by itself; CI never has to bump links.
   In development (or with `RELEASE_MOCK=true`) a product without a release gets a mock one, marked
-  "Mock" on the page, so the download UI can be seen. GitHub's "latest" skips drafts and prereleases, so test
+  "Mock" on the page, so the download UI can be seen. GitHub's "latest" skips drafts and prereleases; while a repo
+  has only pre-releases (a first beta), the newest published one is used instead (`releaseFromList`), so test
   builds go out as prereleases and never reach the site; public betas are normal releases.
   Keep this rule in `releaseFromGithub` only, and its unit test (`tests/unit/releases.test.ts`) in step.
-- **Product pages:** once a release exists, the hero button downloads the visitor's platform
+- **Product pages:** download buttons are `DownloadButtons` (hero, download section, home band): the
+  visitor's build as the main button; if the release has none for their platform yet, "macOS · soon"
+  plus the other builds (`downloadChoice`). Once a release exists, the hero button downloads the visitor's platform
   (`detectPlatform`: the Sec-CH-UA-Platform hint or the User-Agent, read on the server, so no
   flicker; phones get the first asset), with "Other platforms" jumping to `#download`. That section
   lists every platform as a chip (available or "· soon") and one button per asset, the visitor's first.

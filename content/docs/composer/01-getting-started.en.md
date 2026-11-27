@@ -5,8 +5,8 @@ You hear the ensemble from the listener's position with direction and distance.
 
 ## What you need
 
-- A Mac with Apple silicon, macOS 13 or later.
-- A DAW that loads VST3 or Audio Unit plugins - Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro and others.
+- Windows 10 or 11 (64-bit) with the free Agogica Composer VST3 beta (macOS Apple silicon version with VST3 and Audio Unit is coming soon).
+- A DAW that loads VST3 plugins on Windows, or VST3 and Audio Unit on macOS: Dorico, Sibelius, MuseScore Studio, Cubase, Ableton Live, Studio One, Reaper, Bitwig Studio, Logic Pro (macOS, Audio Unit) and others.
 
 ## Install and update
 

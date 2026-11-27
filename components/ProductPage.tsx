@@ -2,9 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { PRODUCT_ASSETS, type ProductSlug, type ProductStatus } from "@/lib/products";
-import { downloadsFor, PLATFORM_LABELS, PLATFORMS, type Commit, type Platform, type Release } from "@/lib/releases";
+import { PLATFORM_LABELS, PLATFORMS, type Commit, type Platform, type Release } from "@/lib/releases";
 import GithubMark from "./GithubMark";
 import PluginBackdrop from "./PluginBackdrop";
+import DownloadButtons from "./DownloadButtons";
 import FeatureTour from "./FeatureTour";
 import ProductMeta from "./ProductMeta";
 import ProductShot from "./ProductShot";
@@ -39,8 +40,6 @@ export default function ProductPage({
   const p = dict.productPage;
   const { screenshot, featureShots, daws } = PRODUCT_ASSETS[slug];
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-  const downloads = downloadsFor(release, platform);
-  const downloadLabel = (pl: Platform) => p.downloadFor.replace("{platform}", PLATFORM_LABELS[pl]);
   const mock = release?.mock && <span className={site.mock}>Mock</span>;
 
   return (
@@ -59,18 +58,12 @@ export default function ProductPage({
                   <span className={site.btn} aria-disabled="true">
                     {p.comingSoon}
                   </span>
-                ) : downloads[0] && (
-                  <a href={downloads[0].url} className={site.btn}>
-                    {downloadLabel(downloads[0].platform)} <span aria-hidden="true">↓</span>
-                  </a>
-                )}
-                {hasDocs && (
-                  <Link href={`/${slug}/docs`} className={site.btnGhost}>
-                    {dict.nav.docs}
-                  </Link>
+                ) : (
+                  <DownloadButtons release={release} platform={platform} p={p} />
                 )}
               </div>
               <p className={styles.under}>
+                {hasDocs && <Link href={`/${slug}/docs`}>{dict.nav.docs}</Link>}
                 {release && (
                   <>
                     <a href="#download">{p.otherPlatforms}</a>
@@ -172,13 +165,9 @@ export default function ProductPage({
                   );
                 })}
               </ul>
-              {downloads.length > 0 && (
+              {release && (
                 <div className={styles.downloads}>
-                  {downloads.map((d, i) => (
-                    <a key={d.platform} href={d.url} className={i === 0 ? site.btn : site.btnGhost}>
-                      {downloadLabel(d.platform)} <span aria-hidden="true">↓</span>
-                    </a>
-                  ))}
+                  <DownloadButtons release={release} platform={platform} p={p} />
                 </div>
               )}
             </div>

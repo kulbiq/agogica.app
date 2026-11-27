@@ -50,20 +50,48 @@ export function releaseFromGithub(json: unknown): Release | null {
   };
 }
 
+/**
+ * From GitHub's list of releases (newest first): the newest one that is published and has a
+ * download for some platform. Drafts never count; a pre-release counts, since GitHub's "latest"
+ * (which skips them) is asked first and only an all-pre-release repo gets here.
+ */
+export function releaseFromList(json: unknown): Release | null {
+  if (!Array.isArray(json)) return null;
+  for (const r of json as { draft?: unknown }[]) {
+    if (r?.draft) continue;
+    const release = releaseFromGithub(r);
+    if (release) return release;
+  }
+  return null;
+}
+
+async function github(path: string) {
+  return fetch(`https://api.github.com/repos/${path}`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+    },
+  });
+}
+
+/** The latest full release; while there is none, the newest pre-release (a first beta). */
 async function fetchLatestRelease(slug: ProductSlug): Promise<Release | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${PRODUCTS[slug].repo}/releases/latest`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
-      },
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) {
-      serverError(new Error(`GitHub releases answered ${res.status}`), "github release");
+    const latest = await github(`${PRODUCTS[slug].repo}/releases/latest`);
+    if (latest.ok) {
+      const release = releaseFromGithub(await latest.json());
+      if (release) return release;
+    } else if (latest.status !== 404) {
+      serverError(new Error(`GitHub releases answered ${latest.status}`), "github release");
       return null;
     }
-    return releaseFromGithub(await res.json());
+    const list = await github(`${PRODUCTS[slug].repo}/releases?per_page=10`);
+    if (list.status === 404) return null; // private or missing repo
+    if (!list.ok) {
+      serverError(new Error(`GitHub releases answered ${list.status}`), "github release");
+      return null;
+    }
+    return releaseFromList(await list.json());
   } catch (error) {
     serverError(error, "github release");
     return null;
@@ -75,6 +103,8 @@ async function fetchLatestRelease(slug: ProductSlug): Promise<Release | null> {
  * The answer, null included, is kept for 5 minutes: Next's fetch cache skips non-200 responses, so
  * without this every page view of a product with no release would spend GitHub's 60 requests an hour.
  * A new release therefore reaches the site within 5 minutes; nothing has to bump the links.
+ * Two GitHub requests at most per product and 5 minutes (latest, then the list while there is
+ * no full release), well inside the 60 an hour allowed without a token.
  */
 const cachedLatestRelease = unstable_cache(fetchLatestRelease, ["latest-release"], { revalidate: 300 });
 
@@ -105,6 +135,21 @@ export const downloadsFor = (release: Release | null, platform: Platform | null)
   release ? [...release.downloads].sort((a, b) => Number(b.platform === platform) - Number(a.platform === platform)) : [];
 
 /**
+ * What the download buttons offer a visitor: `own` is the build for their platform (the main
+ * button); `missing` is their platform when the release has no build for it yet (shown as
+ * "soon"); `others` are the rest.
+ */
+export function downloadChoice(release: Release | null, platform: Platform | null) {
+  const all = downloadsFor(release, platform);
+  const own = all.find((d) => d.platform === platform) ?? (platform ? undefined : all[0]);
+  return {
+    own,
+    missing: release && platform && !own ? platform : null,
+    others: all.filter((d) => d !== own),
+  };
+}
+
+/**
  * The visitor's desktop platform from the request: the Sec-CH-UA-Platform hint (Chromium) or the
  * User-Agent. Phones and tablets have no desktop build to offer: null.
  */
@@ -128,12 +173,7 @@ export interface Commit {
 
 async function fetchLatestCommit(slug: ProductSlug): Promise<Commit | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${PRODUCTS[slug].repo}/commits?per_page=1`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
-      },
-    });
+    const res = await github(`${PRODUCTS[slug].repo}/commits?per_page=1`);
     if (res.status === 404) return null; // private or missing repo: no link
     if (!res.ok) {
       serverError(new Error(`GitHub commits answered ${res.status}`), "github commit");

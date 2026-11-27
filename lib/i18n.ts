@@ -187,9 +187,9 @@ const en: Dictionary = {
         },
       ],
       requirements: [
-        "macOS 13 or later, Apple silicon (Windows later)",
-        "A DAW that loads VST3 or Audio Unit plugins",
-        "Free to download",
+        "Windows 10 or 11 (64-bit), VST3 plugin (beta)",
+        "macOS (Apple silicon, VST3, AU) coming soon",
+        "DAW with VST3 support (Audio Unit on macOS)",
       ],
     },
     agogica: {
@@ -391,9 +391,9 @@ const pl: Dictionary = {
         },
       ],
       requirements: [
-        "macOS 13 lub nowszy, Apple silicon (Windows później)",
-        "DAW wczytujący wtyczki VST3 lub Audio Unit",
-        "Bezpłatny do pobrania",
+        "Windows 10 lub 11 (64-bit), wtyczka VST3 (beta)",
+        "macOS (Apple silicon, VST3, AU) wkrótce",
+        "DAW z obsługą VST3 (Audio Unit na macOS)",
       ],
     },
     agogica: {

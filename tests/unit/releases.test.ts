@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { detectPlatform, releaseFromGithub } from "@/lib/releases";
+import { detectPlatform, downloadChoice, releaseFromGithub, releaseFromList } from "@/lib/releases";
 
 const asset = (name: string) => ({ name, browser_download_url: `https://x/${name}` });
 
@@ -32,4 +32,19 @@ test("the visitor's platform: client hint first, then the User-Agent; phones get
   expect([detectPlatform(mac), detectPlatform(win), detectPlatform(iphone), detectPlatform(android), detectPlatform(null)]).toEqual(["macos", "windows", null, null, null]);
   expect(detectPlatform(mac, '"Windows"')).toBe("windows");
   expect(detectPlatform("Mozilla/5.0 (X11; Linux x86_64)", '"Linux"')).toBe("linux");
+});
+
+test("a repo with only pre-releases: the newest published one with a download, drafts skipped", () => {
+  const rel = (tag: string, extra: object) => ({ tag_name: tag, published_at: "2026-11-27T00:00:00Z", assets: [asset(`Composer-windows-x64.zip`), asset("Composer-windows-x64.zip.sha256")], ...extra });
+  const r = releaseFromList([rel("v0.0.2-beta", { draft: true }), rel("v0.0.1-beta", { prerelease: true })]);
+  expect(r?.version).toBe("0.0.1-beta");
+  expect(r?.downloads).toEqual([{ platform: "windows", url: "https://x/Composer-windows-x64.zip" }]);
+  expect(releaseFromList({ message: "Not Found" })).toBeNull();
+});
+
+test("download buttons: the visitor's own build, else their platform marked soon and the rest offered", () => {
+  const release = { version: "1", publishedAt: "", notesUrl: "", downloads: [{ platform: "windows" as const, url: "w" }] };
+  expect(downloadChoice(release, "windows")).toEqual({ own: { platform: "windows", url: "w" }, missing: null, others: [] });
+  expect(downloadChoice(release, "macos")).toEqual({ own: undefined, missing: "macos", others: [{ platform: "windows", url: "w" }] });
+  expect(downloadChoice(release, null)).toEqual({ own: { platform: "windows", url: "w" }, missing: null, others: [] });
 });

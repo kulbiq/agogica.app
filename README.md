@@ -65,7 +65,7 @@ Each product repo builds and publishes its own installers; this site only links 
 
 - **Asset naming rule** (the contract with the product repos): an asset belongs to a platform when its file name contains `macos`, `windows` or `linux` (case-insensitive).
   When several match, an installer (`.pkg`, `.dmg`, `.exe`, `.msi`) wins.
-- **Prereleases and drafts are hidden**: GitHub's "latest" skips them, so test builds can be published as prereleases without reaching the site.
+- **Drafts are hidden; pre-releases count only while there is no full release**: the site asks GitHub for the latest full release, and only when there is none takes the newest pre-release (a first beta). Once a full release exists, later pre-releases (test builds) never reach the site.
   A public beta is a normal release.
 - **No release yet**: a private repo or a repo without a release answers 404, and the product page shows "The first release is on its way".
 - **Cache**: responses are cached for 5 minutes, so a new release shows up on the site within that time.

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { PRODUCT_ASSETS, PRODUCT_SLUGS } from "@/lib/products";
-import { downloadsFor, PLATFORM_LABELS, type Platform, type Release } from "@/lib/releases";
+import type { Platform, Release } from "@/lib/releases";
+import DownloadButtons from "./DownloadButtons";
 import ProductMeta from "./ProductMeta";
 import ProductShot from "./ProductShot";
 import site from "./Site.module.css";
@@ -20,7 +21,6 @@ export default function ProductShowcase({
 }) {
   const h = dict.home;
   const p = dict.productPage;
-  const [primary] = downloadsFor(release, platform);
   return (
     <>
       <section id="products" className={site.section}>
@@ -65,10 +65,8 @@ export default function ProductShowcase({
             <p className={site.body}>{h.downloadBody}</p>
           </div>
           <div className={styles.bandActions}>
-            {primary ? (
-              <a href={primary.url} className={site.btn}>
-                {p.downloadFor.replace("{platform}", PLATFORM_LABELS[primary.platform])} <span aria-hidden="true">↓</span>
-              </a>
+            {release ? (
+              <DownloadButtons release={release} platform={platform} p={p} />
             ) : (
               <Link href="/composer#download" className={site.btn}>
                 {p.download} <span aria-hidden="true">→</span>
