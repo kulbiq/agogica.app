@@ -5,6 +5,17 @@
 Quit the DAW completely and start it again after installing or updating.
 Some DAWs keep the old plugin loaded until then (Dorico keeps the old plugin loaded until its audio engine quits).
 
+## Windows: my DAW doesn't find Composer
+
+Check that `Composer.vst3` is in the standard VST3 folder:
+
+```
+C:\Program Files\Common Files\VST3
+```
+
+If you used another folder, check that the DAW scans it.
+Then rescan plugins or restart the DAW.
+
 ## Composer is already open
 
 Only one Composer editor window is active at a time.

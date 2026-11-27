@@ -33,11 +33,24 @@ Nie ma osobnego instalatora.
 
 1. Otwórz archiwum zip dla systemu Windows, które zawiera `Composer.vst3`.
 2. Aby otworzyć folder według ścieżki, wklej poniższą ścieżkę w pasek adresu Eksploratora plików.
-3. Skopiuj `Composer.vst3` do tego folderu (uprawnienia administratora nie są potrzebne):
+3. Skopiuj `Composer.vst3` do standardowego folderu VST3, który skanuje każdy DAW:
 
    ```
-   %LOCALAPPDATA%\Programs\Common\VST3
+   C:\Program Files\Common Files\VST3
    ```
+
+   Kopiowanie do tego folderu wymaga uprawnień administratora, więc system Windows poprosi o potwierdzenie.
+   Jeśli folder VST3 jeszcze tam nie istnieje, utwórz go.
+4. Uruchom DAW (lub przeskanuj wtyczki ponownie), aby znalazł Composera.
+
+Bez uprawnień administratora możesz zamiast tego użyć folderu użytkownika ze specyfikacji VST3 firmy Steinberg:
+
+```
+%LOCALAPPDATA%\Programs\Common\VST3
+```
+
+Utwórz go, jeśli go brakuje.
+Niektóre programy DAW nie skanują go domyślnie, więc dodaj go jako folder wtyczek w ustawieniach wtyczek DAW albo użyj standardowego folderu.
 
 ### Aktualizacja
 

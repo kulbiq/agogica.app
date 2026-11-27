@@ -5,6 +5,17 @@
 Po instalacji lub aktualizacji zamknij DAW całkowicie i uruchom go ponownie.
 Niektóre programy DAW do tego czasu utrzymują starszą wtyczkę w pamięci (Dorico trzyma ją aż do zamknięcia swojego silnika audio).
 
+## Windows: DAW nie znajduje Composera
+
+Sprawdź, czy plik `Composer.vst3` znajduje się w standardowym folderze VST3:
+
+```
+C:\Program Files\Common Files\VST3
+```
+
+Jeśli korzystasz z innego folderu, upewnij się, że DAW go skanuje.
+Następnie przeskanuj wtyczki albo uruchom DAW ponownie.
+
 ## Composer is already open
 
 Naraz aktywne może być tylko jedno okno edytora Composera.
