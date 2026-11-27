@@ -311,13 +311,7 @@
 .shot img {
   object-fit: cover;
 }
-/* Both theme variants are in the page; the theme's tokens show one (lazy: the other never loads). */
-.shotLight {
-  display: var(--show-light);
-}
-.shotDark {
-  display: var(--show-dark);
-}
+/* Both theme variants are in the page; .theme-light / .theme-dark (globals.css) show one (lazy: the other never loads). */
 .shotLabel {
   position: absolute;
   inset: 0;

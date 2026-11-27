@@ -144,6 +144,15 @@ body {
   }
 }
 
+/* A picture made in both themes (ProductShot, docs ![..](shot:..)): only the current theme's shows.
+   Global, not in a component's stylesheet, so it holds on every page. */
+.theme-light {
+  display: var(--show-light) !important;
+}
+.theme-dark {
+  display: var(--show-dark) !important;
+}
+
 /* ---- Motion: one vocabulary for every page ----
    .enter / .enter-right: the first screen's parts arriving on load.
    .reveal / .reveal-left / .reveal-right: a part rising or sliding in from its side as it

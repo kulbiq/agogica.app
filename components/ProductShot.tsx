@@ -42,9 +42,9 @@ export default function ProductShot({
     <div className={styles.shot} {...zoomable}>
       {/* getImageProps already gives the optimized srcset; <Image> can't carry two theme variants. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img {...light} alt={alt} className={styles.shotLight} />
+      <img {...light} alt={alt} className="theme-light" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img {...dark} alt={alt} className={styles.shotDark} />
+      <img {...dark} alt={alt} className="theme-dark" />
     </div>
   );
 }

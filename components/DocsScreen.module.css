@@ -147,12 +147,6 @@
   width: 100%;
   height: auto;
 }
-.prose :global(.doc-shot-light) {
-  display: var(--show-light) !important;
-}
-.prose :global(.doc-shot-dark) {
-  display: var(--show-dark) !important;
-}
 .prose :global(.doc-caption) {
   display: block;
   margin-top: 10px;
