@@ -62,9 +62,15 @@ const variant = (src: string, alt: string, theme: "light" | "dark") => {
  * site's theme, captioned, opening full size on click (ZoomLayer).
  */
 function renderer(product: ProductSlug, locale: Locale) {
-  const enlarge = getDictionary(locale).productPage.enlarge;
+  const dict = getDictionary(locale);
+  const enlarge = dict.productPage.enlarge;
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return new Marked({
     renderer: {
+      // A code block (a folder path, a command) with a copy button: CopyCode in DocsScreen.
+      code({ text }) {
+        return `<div class="doc-code"><pre><code>${esc(text)}</code></pre><button type="button" class="doc-copy" data-copy data-copied="${esc(dict.docs.copied)}">${esc(dict.docs.copy)}</button></div>`;
+      },
       image({ href, text }) {
         if (!href.startsWith("shot:")) return false; // any other picture: marked's default
         const base = `/products/${product}/${href.slice("shot:".length)}`;

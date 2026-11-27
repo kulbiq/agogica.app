@@ -3,6 +3,7 @@ import type { DocLink } from "@/lib/docs";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ProductSlug } from "@/lib/products";
 import SiteFooter from "./SiteFooter";
+import CopyCode from "./CopyCode";
 import SiteHeader from "./SiteHeader";
 import site from "./Site.module.css";
 import styles from "./DocsScreen.module.css";
@@ -49,6 +50,7 @@ export default function DocsScreen({
           <div className={site.chip}>{dict.docs.chip}</div>
           <h1 className={styles.h1}>{doc.title}</h1>
           <div className={styles.prose} dangerouslySetInnerHTML={{ __html: doc.html }} />
+          <CopyCode />
           <div className={styles.pager}>
             {prev ? (
               <Link href={href(prev.slug)}>

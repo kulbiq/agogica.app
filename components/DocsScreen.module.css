@@ -153,3 +153,82 @@
   font-size: 14px;
   color: var(--ink-lighter);
 }
+
+/* Code: file names inline, folder paths and commands as blocks with a copy button (CopyCode). */
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+  word-break: break-word;
+}
+.prose :global(.doc-code) {
+  position: relative;
+  margin: 12px 0 18px;
+}
+.prose :global(.doc-code) pre {
+  margin: 0;
+  padding: 14px 92px 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  line-height: 1.5;
+}
+.prose :global(.doc-code) pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  word-break: normal;
+  white-space: pre;
+}
+.prose :global(.doc-copy) {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: var(--paper);
+  color: var(--ink-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.prose :global(.doc-copy):hover,
+.prose :global(.doc-copy[data-done]) {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.prose li > :global(.doc-code) {
+  margin-top: 10px;
+}
+/* Phones: the path wraps instead of hiding under the button, and the button sits below it. */
+@media (max-width: 560px) {
+  .prose :global(.doc-code) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .prose :global(.doc-code) pre {
+    align-self: stretch;
+    padding-right: 16px;
+  }
+  .prose :global(.doc-code) pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(.doc-copy) {
+    position: static;
+    transform: none;
+  }
+}

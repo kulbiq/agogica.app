@@ -13,10 +13,33 @@ Słyszysz zespół z pozycji słuchacza, z zachowaniem kierunku i odległości.
 Każde wydanie to plik zip dla danej platformy, pobierany ze [strony Composera](/composer).
 Nie ma osobnego instalatora.
 
-- **macOS**: Otwórz archiwum zip dla macOS, które zawiera `Composer.vst3` i `Composer.component`.
-Skopiuj `Composer.vst3` do `~/Library/Audio/Plug-Ins/VST3`, a `Composer.component` do `~/Library/Audio/Plug-Ins/Components`.
-- **Windows**: Otwórz archiwum zip dla systemu Windows, które zawiera `Composer.vst3`.
-Skopiuj ten plik do `%LOCALAPPDATA%\Programs\Common\VST3` (uprawnienia administratora nie są potrzebne).
+### macOS
+
+1. Otwórz archiwum zip dla macOS, które zawiera `Composer.vst3` i `Composer.component`.
+2. Aby otworzyć folder według ścieżki, w Finderze wybierz Idź > Idź do folderu (Shift-Command-G) i wklej poniższą ścieżkę.
+3. Skopiuj `Composer.vst3` do tego folderu:
+
+   ```
+   ~/Library/Audio/Plug-Ins/VST3
+   ```
+
+4. Skopiuj `Composer.component` do tego folderu:
+
+   ```
+   ~/Library/Audio/Plug-Ins/Components
+   ```
+
+### Windows
+
+1. Otwórz archiwum zip dla systemu Windows, które zawiera `Composer.vst3`.
+2. Aby otworzyć folder według ścieżki, wklej poniższą ścieżkę w pasek adresu Eksploratora plików.
+3. Skopiuj `Composer.vst3` do tego folderu (uprawnienia administratora nie są potrzebne):
+
+   ```
+   %LOCALAPPDATA%\Programs\Common\VST3
+   ```
+
+### Aktualizacja
 
 Aby zaktualizować wtyczkę, zastąp dotychczasowe pliki nowszymi.
 Zamknij DAW całkowicie i uruchom go ponownie, aby wczytał zaktualizowaną wtyczkę (Dorico utrzymuje starszą wersję w pamięci do momentu zamknięcia swojego silnika audio).

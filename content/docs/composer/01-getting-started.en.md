@@ -13,10 +13,33 @@ You hear the ensemble from the listener's position with direction and distance.
 Each release is a zip file per platform, downloaded from the [Composer page](/composer).
 There is no installer.
 
-- **macOS**: Open the macOS zip, which contains `Composer.vst3` and `Composer.component`.
-Copy `Composer.vst3` to `~/Library/Audio/Plug-Ins/VST3` and `Composer.component` to `~/Library/Audio/Plug-Ins/Components`.
-- **Windows**: Open the Windows zip, which contains `Composer.vst3`.
-Copy it to `%LOCALAPPDATA%\Programs\Common\VST3` (no administrator rights needed).
+### macOS
+
+1. Open the macOS zip, which contains `Composer.vst3` and `Composer.component`.
+2. To open a folder by its path, in Finder choose Go > Go to Folder (Shift-Command-G) and paste the path below.
+3. Copy `Composer.vst3` to this folder:
+
+   ```
+   ~/Library/Audio/Plug-Ins/VST3
+   ```
+
+4. Copy `Composer.component` to this folder:
+
+   ```
+   ~/Library/Audio/Plug-Ins/Components
+   ```
+
+### Windows
+
+1. Open the Windows zip, which contains `Composer.vst3`.
+2. To open the folder by its path, paste the path below into the File Explorer address bar.
+3. Copy `Composer.vst3` to this folder (no administrator rights needed):
+
+   ```
+   %LOCALAPPDATA%\Programs\Common\VST3
+   ```
+
+### Update
 
 To update, replace the existing files with the newer ones.
 Quit your DAW completely and start it again so it loads the updated plugin (Dorico keeps the old plugin loaded until its audio engine quits).

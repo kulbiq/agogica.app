@@ -87,6 +87,8 @@ export interface Dictionary {
     /** {product} = the product's name */
     metaTitle: string;
     chip: string;
+    copy: string;
+    copied: string;
     previous: string;
     next: string;
   };
@@ -252,6 +254,8 @@ const en: Dictionary = {
   docs: {
     metaTitle: "{product} docs: Agogica",
     chip: "Documentation",
+    copy: "Copy",
+    copied: "Copied",
     previous: "Previous",
     next: "Next",
   },
@@ -456,6 +460,8 @@ const pl: Dictionary = {
   docs: {
     metaTitle: "Dokumentacja {product}: Agogica",
     chip: "Dokumentacja",
+    copy: "Kopiuj",
+    copied: "Skopiowano",
     previous: "Poprzednia",
     next: "Następna",
   },
