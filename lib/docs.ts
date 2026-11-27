@@ -47,10 +47,13 @@ export async function listDocs(product: ProductSlug, locale: Locale): Promise<Do
   );
 }
 
-/** One theme variant of a docs picture, optimized by next/image like every other picture. */
+/**
+ * One theme variant of a docs picture, optimized by next/image like every other picture. Its
+ * width/height are the column's size (16:10), so even without the stylesheet it never runs wider.
+ */
 const variant = (src: string, alt: string, theme: "light" | "dark") => {
   const { srcSet, src: fallback, sizes } = getImageProps({ src, alt, width: 2400, height: 1500, sizes: "(max-width: 760px) 100vw, 680px" }).props;
-  return `<img class="doc-shot-${theme}" src="${fallback}" srcset="${srcSet}" sizes="${sizes}" alt="${alt}" width="2400" height="1500" loading="lazy" decoding="async">`;
+  return `<img class="doc-shot-${theme}" src="${fallback}" srcset="${srcSet}" sizes="${sizes}" alt="${alt}" width="680" height="425" loading="lazy" decoding="async">`;
 };
 
 /**
