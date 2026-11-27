@@ -86,6 +86,8 @@ export function initAnalytics() {
     capture_exceptions: true,
     disable_session_recording: !granted,
     session_recording: { maskAllInputs: true },
+    // The PostHog project is shared with other sites; their surveys must not pop up here.
+    disable_surveys: true,
   });
 }
 
